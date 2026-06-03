@@ -1,0 +1,39 @@
+{
+  "pages": [
+    "pages/splash/splash",
+    "pages/index/index",
+    "pages/recipes/recipes",
+    "pages/add-recipe/add-recipe",
+    "pages/ingredients/ingredients",
+    "pages/profile/profile",
+    "pages/recipe-detail/recipe-detail",
+    "pages/family/family",
+    "pages/weekly-menu/weekly-menu",
+    "pages/shopping-list/shopping-list",
+    "pages/favorites/favorites",
+    "pages/ai-result/ai-result",
+    "pages/settings/settings"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FFF8F3",
+    "navigationBarTitleText": "知菜AI",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFF8F3",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8A8F98",
+    "selectedColor": "#FF6B35",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/recipes/recipes", "text": "食谱" },
+      { "pagePath": "pages/add-recipe/add-recipe", "text": "AI厨师" },
+      { "pagePath": "pages/ingredients/ingredients", "text": "食材" },
+      { "pagePath": "pages/profile/profile", "text": "我的" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

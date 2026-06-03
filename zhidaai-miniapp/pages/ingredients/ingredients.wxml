@@ -1,0 +1,57 @@
+<view class="container">
+  <!-- 添加食材 -->
+  <view class="add-section card">
+    <view class="add-row">
+      <input class="add-input" placeholder="食材名称" value="{{newName}}" bindinput="onNameInput" />
+      <input class="add-input amount-input" placeholder="数量" value="{{newQuantity}}" bindinput="onQuantityInput" />
+      <input class="add-input unit-input" placeholder="单位" value="{{newUnit}}" bindinput="onUnitInput" />
+    </view>
+    <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+      <view class="category-picker">{{categories[categoryIndex]}}</view>
+    </picker>
+    <button class="btn-primary add-btn" bindtap="addIngredient" wx:if="{{newName.length > 0}}">添加食材</button>
+  </view>
+
+  <!-- 智能推荐 -->
+  <view class="recommend-section" bindtap="smartRecommend">
+    <view class="recommend-btn card">
+      <text class="recommend-icon">&#x1F916;</text>
+      <view class="recommend-info">
+        <text class="recommend-title">已有食材智能推荐</text>
+        <text class="recommend-desc">根据你的食材推荐菜谱</text>
+      </view>
+      <text class="recommend-arrow">&#x276F;</text>
+    </view>
+  </view>
+
+  <!-- 食材列表 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">食材列表 ({{ingredients.length}})</text>
+    </view>
+    <view class="ingredient-list" wx:if="{{ingredients.length > 0}}">
+      <view class="ingredient-card card" wx:for="{{ingredients}}" wx:key="id"
+            style="transform: translateX({{item._translateX || 0}}rpx)"
+            bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd"
+            data-index="{{index}}">
+        <view class="ingredient-main">
+          <view class="ingredient-icon">{{item.category === '荤菜' ? '🍖' : item.category === '素菜' ? '🥬' : item.category === '水果' ? '🍎' : '📦'}}</view>
+          <view class="ingredient-info">
+            <text class="ingredient-name">{{item.name}}</text>
+            <text class="ingredient-meta">
+              {{item.quantity || ''}}{{item.unit || ''}}
+              <text class="ingredient-category" wx:if="{{item.category}}"> · {{item.category}}</text>
+            </text>
+          </view>
+        </view>
+        <view class="ingredient-delete" catchtap="deleteIngredient" data-index="{{index}}">
+          删除
+        </view>
+      </view>
+    </view>
+    <view class="empty-state" wx:else>
+      <text class="icon">&#x1F4E6;</text>
+      <text class="text">还没有食材，快添加吧</text>
+    </view>
+  </view>
+</view>

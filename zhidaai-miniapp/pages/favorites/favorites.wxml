@@ -1,0 +1,70 @@
+<view class="page">
+  <!-- Header -->
+  <view class="header">
+    <text class="header-title">我的收藏</text>
+  </view>
+
+  <!-- Filter tabs -->
+  <scroll-view class="tabs" scroll-x enhanced show-scrollbar="{{false}}">
+    <view
+      class="tab-item {{activeTab === index ? 'tab-active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="*this"
+      data-index="{{index}}"
+      bindtap="selectTab"
+    >
+      {{item}}
+    </view>
+  </scroll-view>
+
+  <!-- Recipe grid -->
+  <view class="grid" wx:if="{{recipes.length > 0}}">
+    <view
+      class="recipe-card"
+      wx:for="{{recipes}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="card-img {{item.difficulty === '简单' ? 'img-green' : item.difficulty === '困难' ? 'img-orange' : 'img-yellow'}}">
+        <image wx:if="{{item.cover_image}}" class="card-cover" src="{{item.cover_image}}" mode="aspectFill" />
+        <text wx:else class="card-emoji">{{item.emoji || '🥘'}}</text>
+        <view class="card-time" wx:if="{{item.cook_time}}">
+          <text>⏱ {{item.cook_time}}分钟</text>
+        </view>
+      </view>
+      <view class="card-info">
+        <text class="card-name">{{item.name}}</text>
+        <view class="card-tags">
+          <text class="card-tag tag-category" wx:if="{{item.category}}">{{item.category}}</text>
+          <text class="card-tag tag-difficulty" wx:if="{{item.difficulty}}">{{item.difficulty}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Empty state -->
+  <view class="empty-state" wx:elif="{{!loading}}">
+    <text class="empty-icon">🤍</text>
+    <text class="empty-title">还没有收藏</text>
+    <text class="empty-desc">看到喜欢的菜谱，点击小心心保存吧</text>
+    <view class="empty-btn" bindtap="goBrowse">
+      <text>去逛逛食谱</text>
+    </view>
+  </view>
+
+  <!-- Loading -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <view class="grid">
+      <view class="recipe-card" wx:for="{{4}}" wx:key="*this">
+        <view class="card-img skeleton" style="height: 220rpx;"></view>
+        <view class="card-info">
+          <view class="skeleton" style="width: 70%; height: 28rpx; margin-bottom: 12rpx;"></view>
+          <view class="skeleton" style="width: 50%; height: 24rpx;"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view style="height: 48rpx;"></view>
+</view>

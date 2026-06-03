@@ -1,0 +1,57 @@
+<view class="page">
+  <!-- Header -->
+  <view class="header">
+    <text class="header-title">采购清单</text>
+  </view>
+
+  <view class="content">
+    <!-- Summary card -->
+    <view class="summary-card">
+      <text class="summary-text">本周菜单采购 · <text class="summary-highlight">{{totalItems}}种食材</text> · 预计 <text class="summary-highlight">¥{{totalPrice}}</text></text>
+    </view>
+
+    <!-- Category sections -->
+    <view class="category-section" wx:for="{{categories}}" wx:key="label">
+      <view class="category-header">
+        <text class="category-icon">{{item.icon}}</text>
+        <text class="category-label">{{item.label}}</text>
+      </view>
+      <view class="category-card">
+        <view
+          class="item-row"
+          wx:for="{{item.items}}"
+          wx:for-item="food"
+          wx:key="id"
+          data-id="{{food.id}}"
+          bindtap="toggleCheck"
+        >
+          <!-- Checkbox -->
+          <view class="checkbox {{checkedIds[food.id] ? 'checkbox-checked' : ''}}">
+            <text wx:if="{{checkedIds[food.id]}}" class="checkbox-mark">✓</text>
+          </view>
+          <!-- Emoji -->
+          <text class="item-emoji">{{food.emoji}}</text>
+          <!-- Name -->
+          <text class="item-name {{checkedIds[food.id] ? 'item-checked' : ''}}">{{food.name}}</text>
+          <!-- Amount -->
+          <text class="item-amount">{{food.amount}}</text>
+          <!-- Price -->
+          <text class="item-price">{{food.price}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Bottom spacer -->
+    <view style="height: 160rpx;"></view>
+  </view>
+
+  <!-- Bottom sticky bar -->
+  <view class="bottom-bar">
+    <view class="bottom-btn bottom-btn-outline" bindtap="copyList">
+      <text>复制清单</text>
+    </view>
+    <view class="bottom-btn bottom-btn-primary" bindtap="markAllPurchased">
+      <text>标记已购买</text>
+    </view>
+  </view>
+</view>

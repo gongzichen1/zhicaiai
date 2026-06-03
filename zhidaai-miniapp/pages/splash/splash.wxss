@@ -1,0 +1,101 @@
+.splash {
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(160deg, #FFF8F3 0%, #FFE8DC 60%, #FFAD70 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative circles */
+.circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 107, 53, 0.06);
+}
+
+.circle-top {
+  top: -120rpx;
+  right: -120rpx;
+  width: 400rpx;
+  height: 400rpx;
+}
+
+.circle-bottom {
+  bottom: 160rpx;
+  left: -160rpx;
+  width: 480rpx;
+  height: 480rpx;
+}
+
+/* Center content */
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40rpx;
+  z-index: 1;
+}
+
+.logo-box {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 56rpx;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(20rpx);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 16rpx 64rpx rgba(0, 0, 0, 0.08);
+  border: 3rpx solid rgba(255, 255, 255, 0.6);
+}
+
+.logo-emoji {
+  font-size: 100rpx;
+}
+
+.brand-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.brand-name {
+  font-size: 56rpx;
+  font-weight: 800;
+  color: var(--c-primary);
+  letter-spacing: 4rpx;
+}
+
+.brand-desc {
+  font-size: 28rpx;
+  color: var(--c-textSecondary);
+  letter-spacing: 1rpx;
+}
+
+/* Loading dots */
+.dots {
+  position: absolute;
+  bottom: 160rpx;
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+}
+
+.dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: rgba(255, 107, 53, 0.9);
+  opacity: 0.3;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.dot-active {
+  opacity: 1;
+  transform: scale(1.3);
+}

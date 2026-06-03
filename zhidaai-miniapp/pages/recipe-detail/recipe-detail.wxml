@@ -1,0 +1,88 @@
+<view class="container">
+  <!-- 封面大图 -->
+  <view class="cover-wrap">
+    <image class="cover-img" src="{{recipe.image || ''}}" mode="aspectFill" wx:if="{{recipe.image}}" />
+    <view class="cover-placeholder" wx:else>
+      <text class="cover-emoji">&#x1F373;</text>
+    </view>
+    <!-- 收藏红心按钮 -->
+    <view class="fav-btn {{isFavorited ? 'favorited' : ''}}" bindtap="toggleFavorite">
+      <text>{{isFavorited ? '❤️' : '🤍'}}</text>
+    </view>
+  </view>
+
+  <!-- 菜谱标题 -->
+  <view class="header card">
+    <text class="recipe-name">{{recipe.name}}</text>
+    <view class="recipe-tags">
+      <text class="tag tag-pink" wx:if="{{recipe.category}}">{{recipe.category}}</text>
+      <text class="tag tag-green" wx:if="{{recipe.difficulty}}">{{recipe.difficulty}}</text>
+      <text class="tag tag-orange" wx:if="{{recipe.cookTime}}">{{recipe.cookTime}}分钟</text>
+      <text class="tag tag-pink" wx:if="{{recipe.servings}}">{{recipe.servings}}人份</text>
+    </view>
+    <view class="cook-count" wx:if="{{recipe.cookCount > 0}}">
+      <text class="cook-emoji">&#x1F525;</text>
+      <text>已做过 {{recipe.cookCount}} 次</text>
+    </view>
+    <!-- 星级评分 -->
+    <view class="rating-row">
+      <view class="rating-stars">
+        <text class="star {{index < avgRating ? 'filled' : ''}}" wx:for="{{5}}" wx:key="*this" wx:for-index="idx">&#x2B50;</text>
+      </view>
+      <text class="rating-score" wx:if="{{avgRating > 0}}">{{avgRating}}</text>
+      <text class="rating-count" wx:if="{{ratingCount > 0}}">({{ratingCount}}人评)</text>
+    </view>
+    <!-- 我的评分 -->
+    <view class="user-rating" wx:if="{{!userRating}}">
+      <text class="rate-label">我的评分：</text>
+      <text class="user-star {{index < userRating ? 'active' : ''}}" wx:for="{{5}}" wx:key="*this" wx:for-index="idx" bindtap="rateRecipe" data-rating="{{idx + 1}}">&#x2B50;</text>
+    </view>
+  </view>
+
+  <!-- 食材列表 -->
+  <view class="section card" wx:if="{{recipe.ingredients && recipe.ingredients.length > 0}}">
+    <text class="section-title">&#x1F4E6; 食材清单</text>
+    <view class="ingredient-list">
+      <view class="ingredient-item" wx:for="{{recipe.ingredients}}" wx:key="name">
+        <view class="ingredient-dot"></view>
+        <text class="ingredient-name">{{item.name || item}}</text>
+        <text class="ingredient-amount" wx:if="{{item.amount}}">{{item.amount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤 -->
+  <view class="section card" wx:if="{{recipe.steps && recipe.steps.length > 0}}">
+    <text class="section-title">&#x1F4CB; 做菜步骤</text>
+    <view class="step-list">
+      <view class="step-item" wx:for="{{recipe.steps}}" wx:key="index">
+        <view class="step-number">{{index + 1}}</view>
+        <text class="step-text">{{item.text || item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 小贴士 -->
+  <view class="section card" wx:if="{{recipe.tips}}">
+    <text class="section-title">&#x1F4A1; 小贴士</text>
+    <text class="tips-text">{{recipe.tips}}</text>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-actions">
+    <button class="btn-primary action-btn" bindtap="startCooking">
+      &#x1F373; 开始做饭
+    </button>
+    <button class="btn-mint action-btn" bindtap="addToMenu">
+      &#x1F4C5; 加入一周菜单
+    </button>
+  </view>
+  <view class="bottom-actions">
+    <button class="btn-primary-light action-btn" bindtap="markCooked">
+      &#x2705; 做过这道菜
+    </button>
+    <button class="btn-green action-btn" bindtap="shareRecipe">
+      &#x1F4E4; 分享给家人
+    </button>
+  </view>
+</view>

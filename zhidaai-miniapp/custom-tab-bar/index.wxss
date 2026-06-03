@@ -1,0 +1,49 @@
+.tab-bar {
+  height: 166rpx;
+  background: #FFFFFF;
+  border-top: 1rpx solid #F1E5DC;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 16rpx;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.tab-icon {
+  font-size: 44rpx;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+}
+.tab-icon.active { opacity: 1; }
+
+.tab-label {
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #8A8F98;
+  transition: color 0.2s;
+}
+.tab-label.active {
+  color: #FF6B35;
+  font-weight: 600;
+}
+
+/* AI button — elevated gradient circle */
+.tab-ai { margin-top: -20rpx; }
+.tab-ai-btn {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 52rpx;
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 32rpx rgba(255,107,53,0.35);
+}
+.tab-ai-icon { font-size: 44rpx; }

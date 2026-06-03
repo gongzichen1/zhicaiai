@@ -1,0 +1,99 @@
+<view class="page">
+  <!-- Header -->
+  <view class="header">
+    <text class="header-title">本周菜单</text>
+  </view>
+
+  <view class="content">
+    <!-- AI generate button card -->
+    <view class="ai-card" bindtap="generateMenu">
+      <view class="ai-card-inner">
+        <text class="ai-icon">🤖</text>
+        <view class="ai-text-group">
+          <text class="ai-title">AI 生成家庭菜单</text>
+          <text class="ai-desc">根据家庭成员口味智能安排</text>
+        </view>
+      </view>
+      <view class="ai-loading" wx:if="{{generating}}">
+        <text>生成中...</text>
+      </view>
+    </view>
+
+    <!-- Day selector -->
+    <view class="day-selector">
+      <view
+        class="day-item {{activeDay === index ? 'day-active' : ''}}"
+        wx:for="{{days}}"
+        wx:key="label"
+        data-index="{{index}}"
+        bindtap="selectDay"
+      >
+        {{item.label}}
+      </view>
+    </view>
+
+    <!-- Meal cards -->
+    <view class="meal-list" wx:if="{{!loading}}">
+      <view
+        class="meal-card"
+        wx:for="{{meals}}"
+        wx:key="type"
+        style="border-left-color: {{item.color}};"
+      >
+        <view class="meal-left">
+          <text class="meal-label">{{item.type}} · {{item.time}}</text>
+          <text class="meal-name">{{item.dish}} {{item.emoji}}</text>
+          <text class="meal-kcal">🔥 {{item.kcal}} kcal</text>
+        </view>
+        <view class="meal-right">
+          <view class="meal-change-btn" data-type="{{item.type}}" bindtap="changeMeal">
+            <text>+ 更换</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Loading skeleton -->
+    <view class="skeleton-list" wx:if="{{loading}}">
+      <view class="skeleton-card" wx:for="{{3}}" wx:key="*this">
+        <view class="skeleton skeleton-text" style="width: 60%; height: 28rpx; margin-bottom: 12rpx;"></view>
+        <view class="skeleton skeleton-text" style="width: 80%; height: 36rpx; margin-bottom: 8rpx;"></view>
+        <view class="skeleton skeleton-text" style="width: 30%; height: 24rpx;"></view>
+      </view>
+    </view>
+
+    <!-- Nutrition summary -->
+    <view class="nutrition-card" wx:if="{{macros.length > 0}}">
+      <text class="nutrition-title">本日营养概览</text>
+      <view class="nutrition-tags">
+        <text
+          class="nutrition-tag"
+          wx:for="{{macros}}"
+          wx:key="label"
+          style="background: {{item.color}}20; color: {{item.color}};"
+        >
+          {{item.label}} {{item.value}}
+        </text>
+      </view>
+      <view class="nutrition-bars">
+        <view class="nutrition-bar-item" wx:for="{{macros}}" wx:key="label">
+          <view class="nutrition-bar-header">
+            <text class="nutrition-bar-label">{{item.label}}</text>
+            <text class="nutrition-bar-value" style="color: {{item.color}};">{{item.value}}</text>
+          </view>
+          <view class="nutrition-bar-track">
+            <view
+              class="nutrition-bar-fill"
+              style="width: {{item.cur / item.max * 100}}%; background: {{item.color}};"
+            ></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Navigate to shopping list -->
+    <view class="shopping-btn" bindtap="goShoppingList">
+      <text>生成采购清单 →</text>
+    </view>
+  </view>
+</view>

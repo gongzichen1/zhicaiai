@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment & secrets
+.env
+.env.local
+.env.production
+
+# Database
+*.db
+data/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# Build output
+dist/
+build/
+.next/
+
+# WorkBuddy internal
+.workbuddy/
+
+# Logs
+*.log
+npm-debug.log*
+
+# iOS
+zhidaai-ios/.build/
+zhidaai-ios/DerivedData/
+zhidaai-ios/Packages/
+zhidaai-ios/.swiftpm/
+
+# Server data
+zhidaai-server/data/
+
+# Temp
+/tmp/
+*.tar.gz

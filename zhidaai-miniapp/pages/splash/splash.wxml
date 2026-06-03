@@ -1,0 +1,23 @@
+<view class="splash">
+  <!-- Background decorative circles -->
+  <view class="circle circle-top"></view>
+  <view class="circle circle-bottom"></view>
+
+  <!-- Center content -->
+  <view class="center">
+    <view class="logo-box">
+      <text class="logo-emoji">🍳</text>
+    </view>
+    <view class="brand-group">
+      <text class="brand-name">知菜AI</text>
+      <text class="brand-desc">让每一餐都充满爱</text>
+    </view>
+  </view>
+
+  <!-- Loading dots -->
+  <view class="dots">
+    <view class="dot {{dotStep === 0 ? 'dot-active' : ''}}"></view>
+    <view class="dot {{dotStep === 1 ? 'dot-active' : ''}}"></view>
+    <view class="dot {{dotStep === 2 ? 'dot-active' : ''}}"></view>
+  </view>
+</view>

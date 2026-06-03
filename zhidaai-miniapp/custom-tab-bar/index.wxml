@@ -1,0 +1,22 @@
+<view class="tab-bar">
+  <view
+    wx:for="{{tabs}}"
+    wx:key="key"
+    class="tab-item {{item.isAI ? 'tab-ai' : ''}}"
+    data-index="{{index}}"
+    bindtap="switchTab"
+  >
+    <view wx:if="{{item.isAI}}" class="tab-ai-btn">
+      <text class="tab-ai-icon">✨</text>
+    </view>
+    <block wx:else>
+      <text class="tab-icon {{active === index ? 'active' : ''}}">
+        <block wx:if="{{item.icon === 'home'}}">🏠</block>
+        <block wx:elif="{{item.icon === 'book'}}">📖</block>
+        <block wx:elif="{{item.icon === 'box'}}">📦</block>
+        <block wx:elif="{{item.icon === 'user'}}">👤</block>
+      </text>
+    </block>
+    <text class="tab-label {{active === index ? 'active' : ''}}">{{item.label}}</text>
+  </view>
+</view>

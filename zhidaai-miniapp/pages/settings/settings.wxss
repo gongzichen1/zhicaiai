@@ -1,0 +1,146 @@
+.page {
+  min-height: 100vh;
+  background: var(--c-bg);
+}
+
+.header {
+  display: flex;
+  justify-content: center;
+  padding: 40rpx 30rpx 20rpx;
+}
+
+.header-title {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: var(--c-textPrimary);
+}
+
+.content {
+  padding: 0 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
+}
+
+/* Section */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.section-title {
+  font-size: 24rpx;
+  color: var(--c-textSecondary);
+  font-weight: 600;
+  padding: 0 8rpx;
+}
+
+.section-card {
+  background: var(--c-card);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(45, 52, 54, 0.06);
+}
+
+/* Setting row */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 28rpx;
+}
+
+.row-left {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.row-icon {
+  font-size: 36rpx;
+  width: 48rpx;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.row-avatar {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.row-label {
+  font-size: 28rpx;
+  color: var(--c-textPrimary);
+  font-weight: 500;
+}
+
+.row-right {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+.row-value {
+  font-size: 26rpx;
+  color: var(--c-textSecondary);
+  max-width: 200rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-arrow {
+  font-size: 36rpx;
+  color: var(--c-textSecondary);
+  font-weight: 300;
+}
+
+/* Divider */
+.row-divider {
+  height: 1rpx;
+  background: var(--c-line);
+  margin-left: 96rpx;
+}
+
+/* Tag list */
+.tag-list {
+  display: flex;
+  gap: 8rpx;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4rpx 16rpx;
+  border-radius: var(--r-tag);
+  font-size: 22rpx;
+  font-weight: 500;
+  background: var(--c-primaryLight);
+  color: var(--c-primary);
+}
+
+/* Switch override */
+switch {
+  transform: scale(0.85);
+}
+
+/* Logout button */
+.logout-btn {
+  width: 100%;
+  padding: 28rpx 0;
+  border-radius: var(--r-button);
+  border: 3rpx solid var(--c-danger);
+  background: transparent;
+  color: var(--c-danger);
+  font-size: 28rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16rpx;
+}

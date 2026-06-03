@@ -1,0 +1,54 @@
+<view class="page">
+  <!-- Search bar -->
+  <view class="search-row">
+    <view class="search-bar">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索菜名、食材..." value="{{keyword}}" bindinput="onSearchInput" bindconfirm="doSearch" confirm-type="search" />
+    </view>
+  </view>
+
+  <!-- Filter tabs -->
+  <scroll-view class="filter-tabs" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="filter-tab {{activeCategory === item ? 'active' : ''}}"
+          wx:for="{{allCategories}}"
+          wx:key="*this"
+          bindtap="selectCategory"
+          data-category="{{item}}">
+      {{item}}
+    </view>
+  </scroll-view>
+
+  <!-- Recipe grid -->
+  <view class="recipe-grid" wx:if="{{recipes.length > 0}}">
+    <view class="recipe-card" wx:for="{{recipes}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <view class="rc-img {{item.difficulty === '简单' ? 'grad-green' : item.difficulty === '困难' ? 'grad-orange' : 'grad-yellow'}}">
+        <image wx:if="{{item.cover_image}}" class="rc-cover" src="{{item.cover_image}}" mode="aspectFill" />
+        <text wx:else class="rc-emoji">{{item.emoji || '🥘'}}</text>
+        <view class="rc-img-badge" wx:if="{{item.cook_time}}">
+          <text>⏱ {{item.cook_time}}分钟</text>
+        </view>
+      </view>
+      <view class="rc-info">
+        <text class="rc-name">{{item.name}}</text>
+        <view class="rc-tags">
+          <text class="rc-tag tag-primary" wx:if="{{item.category}}">{{item.category}}</text>
+          <text class="rc-tag tag-green" wx:if="{{item.difficulty}}">{{item.difficulty}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Empty state -->
+  <view class="empty-state" wx:else>
+    <text class="icon">🍽️</text>
+    <text class="title">暂无菜谱</text>
+    <text class="desc">去 AI 厨师创建第一道菜吧</text>
+  </view>
+
+  <!-- Load more -->
+  <view class="load-more" wx:if="{{hasMore && recipes.length > 0}}" bindtap="loadMore">
+    <text class="load-text">{{loading ? '加载中...' : '查看更多'}}</text>
+  </view>
+
+  <view style="height: 48rpx;"></view>
+</view>

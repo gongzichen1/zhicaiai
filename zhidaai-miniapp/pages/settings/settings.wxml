@@ -1,0 +1,155 @@
+<view class="page">
+  <!-- Header -->
+  <view class="header">
+    <text class="header-title">设置</text>
+  </view>
+
+  <view class="content">
+    <!-- 账号设置 -->
+    <view class="section">
+      <view class="section-title">账号设置</view>
+      <view class="section-card">
+        <view class="setting-row" bindtap="onEditProfile">
+          <view class="row-left">
+            <image wx:if="{{profile.avatar}}" class="row-avatar" src="{{profile.avatar}}" mode="aspectFill" />
+            <text wx:else class="row-icon">👤</text>
+            <text class="row-label">头像</text>
+          </view>
+          <view class="row-right">
+            <text class="row-value">{{profile.nickname || '点击设置'}}</text>
+            <text class="row-arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 家庭设置 -->
+    <view class="section">
+      <view class="section-title">家庭设置</view>
+      <view class="section-card">
+        <view class="setting-row" bindtap="onFamilySetting">
+          <view class="row-left">
+            <text class="row-icon">🏠</text>
+            <text class="row-label">当前家庭</text>
+          </view>
+          <view class="row-right">
+            <text class="row-value">{{familyName}}</text>
+            <text class="row-arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 饮食偏好 -->
+    <view class="section">
+      <view class="section-title">饮食偏好</view>
+      <view class="section-card">
+        <view class="setting-row" bindtap="onTasteSetting">
+          <view class="row-left">
+            <text class="row-icon">🍽️</text>
+            <text class="row-label">口味偏好</text>
+          </view>
+          <view class="row-right">
+            <view class="tag-list">
+              <text class="tag" wx:for="{{tasteTags}}" wx:key="*this">{{item}}</text>
+            </view>
+            <text class="row-arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 通知设置 -->
+    <view class="section">
+      <view class="section-title">通知设置</view>
+      <view class="section-card">
+        <view class="setting-row">
+          <view class="row-left">
+            <text class="row-icon">🍼</text>
+            <text class="row-label">辅食提醒</text>
+          </view>
+          <view class="row-right">
+            <switch
+              checked="{{foodReminder}}"
+              bindchange="onFoodReminderChange"
+              color="var(--c-primary)"
+            />
+          </view>
+        </view>
+        <view class="row-divider"></view>
+        <view class="setting-row">
+          <view class="row-left">
+            <text class="row-icon">📅</text>
+            <text class="row-label">菜单提醒</text>
+          </view>
+          <view class="row-right">
+            <switch
+              checked="{{menuReminder}}"
+              bindchange="onMenuReminderChange"
+              color="var(--c-primary)"
+            />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 隐私设置 -->
+    <view class="section">
+      <view class="section-title">隐私设置</view>
+      <view class="section-card">
+        <view class="setting-row" bindtap="onPrivacyPolicy">
+          <view class="row-left">
+            <text class="row-icon">🔒</text>
+            <text class="row-label">隐私政策</text>
+          </view>
+          <view class="row-right">
+            <text class="row-arrow">›</text>
+          </view>
+        </view>
+        <view class="row-divider"></view>
+        <view class="setting-row" bindtap="onUserAgreement">
+          <view class="row-left">
+            <text class="row-icon">📄</text>
+            <text class="row-label">用户协议</text>
+          </view>
+          <view class="row-right">
+            <text class="row-arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 关于 -->
+    <view class="section">
+      <view class="section-title">关于我们</view>
+      <view class="section-card">
+        <view class="setting-row">
+          <view class="row-left">
+            <text class="row-icon">ℹ️</text>
+            <text class="row-label">版本号</text>
+          </view>
+          <view class="row-right">
+            <text class="row-value">{{version}}</text>
+          </view>
+        </view>
+        <view class="row-divider"></view>
+        <view class="setting-row" bindtap="onFeedback">
+          <view class="row-left">
+            <text class="row-icon">💬</text>
+            <text class="row-label">意见反馈</text>
+          </view>
+          <view class="row-right">
+            <text class="row-arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 退出登录 -->
+    <view class="logout-btn" bindtap="onLogout">
+      <text>退出登录</text>
+    </view>
+
+    <view style="height: 48rpx;"></view>
+  </view>
+</view>

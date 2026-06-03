@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>随便吃点 - 智能菜谱推荐</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg: #FAF8F5;
+  --card: #FFFFFF;
+  --primary: #E85D3A;
+  --primary-light: #FFF0EC;
+  --meat: #D4543D;
+  --meat-bg: #FFF0EC;
+  --veg: #3A8C5C;
+  --veg-bg: #EDF7F1;
+  --text: #2C2C2C;
+  --text-light: #888;
+  --border: #EBE5DF;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --radius: 14px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 120px;
+}
+/* Header */
+.header {
+  background: linear-gradient(135deg, #E85D3A 0%, #F08060 100%);
+  color: white;
+  padding: 20px 20px 24px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header h1 { font-size: 22px; font-weight: 700; }
+.header p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+.header .stats { 
+  display: flex; justify-content: center; gap: 24px; margin-top: 12px;
+  font-size: 13px;
+}
+.header .stats span { opacity: 0.9; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 118px;
+  z-index: 99;
+}
+.tab {
+  flex: 1;
+  padding: 10px 8px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-light);
+  cursor: pointer;
+  border-radius: 10px;
+  transition: all 0.2s;
+}
+.tab.active { background: var(--primary); color: white; }
+.tab .emoji { font-size: 18px; display: block; margin-bottom: 2px; }
+
+/* Sections */
+.section { padding: 16px; display: none; }
+.section.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+/* Ingredient Input */
+.input-group {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.input-group input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.input-group input:focus { border-color: var(--primary); }
+.btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: #D04A2E; }
+.btn-outline { 
+  background: transparent; 
+  border: 1.5px solid var(--primary); 
+  color: var(--primary); 
+}
+.btn-voice {
+  background: var(--primary-light);
+  border: none;
+  color: var(--primary);
+  font-size: 22px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-voice.disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+.voice-fallback { display: none; font-size: 12px; color: #9ca3af; margin-bottom: 8px; }
+.voice-fallback.show { display: block; }
+.voice-fallback a { color: var(--primary); text-decoration: underline; }
+.btn-voice.listening {
+  background: #FF3B30;
+  color: white;
+  animation: pulse 1.2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes popIn {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.btn-delete {
+  background: none;
+  border: none;
+  color: #ccc;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.btn-delete:hover { color: #FF3B30; }
+
+/* Ingredient tags */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 40px;
+  align-items: center;
+}
+.tag-list.empty::after {
+  content: '还没有食材，上方输入或语音录入吧 👆';
+  color: #bbb;
+  font-size: 14px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.tag-meat { background: var(--meat-bg); color: var(--meat); }
+.tag-veg { background: var(--veg-bg); color: var(--veg); }
+
+/* Section sub-header */
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Recipe card */
+.recipe-card {
+  display: flex;
+  gap: 12px;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--border);
+  transition: border-color 0.3s;
+}
+.recipe-card.rc-available { border-left-color: #4CAF50; }
+.rc-img-wrap {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #F5F5F5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rc-img { width: 100%; height: 100%; object-fit: cover; }
+.rc-no-img { background: #F0EDE8; }
+.rc-body { flex:1; min-width:0; }
+.rc-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 6px;
+}
+.rc-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.rc-cat { font-size: 11px; color: var(--text-light); white-space: nowrap; }
+.meal-dish {
+  transition: transform 0.15s;
+}
+.meal-dish:active { transform: scale(0.97); }
+.recipe-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+.recipe-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+.recipe-cat {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--primary);
+  white-space: nowrap;
+}
+.match-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #eee;
+  margin: 10px 0;
+  overflow: hidden;
+}
+.match-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+.match-high { background: #4CAF50; }
+.match-mid { background: #FF9800; }
+.match-low { background: #F44336; }
+.match-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-light);
+}
+.ing-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.ing-tag {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.ing-match { background: #E8F5E9; color: #2E7D32; }
+.ing-miss { background: #FFF3E0; color: #E65100; }
+
+/* Sunday mode */
+.sun-card {
+  background: linear-gradient(135deg, #FFF8E1, #FFF3CD);
+  border: 1.5px dashed #FFC107;
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.sun-card h3 { font-size: 18px; margin-bottom: 4px; }
+.sun-card p { font-size: 13px; color: #888; margin-bottom: 12px; }
+.sun-card .day-label {
+  display: inline-block;
+  background: #FF9800;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.ing-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-light);
+  margin: 12px 0 6px;
+  padding-left: 2px;
+}
+
+/* Voice toast */
+.voice-toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.85);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-size: 14px;
+  z-index: 999;
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+.voice-toast.show { display: flex; }
+.voice-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #FF3B30;
+  animation: pulse 0.8s infinite;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #bbb;
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* Quick-add suggestions */
+.quick-add {
+  margin-top: 12px;
+}
+.quick-add .title {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-bottom: 6px;
+}
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.quick-chip {
+  padding: 5px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.quick-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+/* Filter */
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.filter-chip {
+  padding: 6px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  font-size: 13px;
+  background: white;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.filter-chip.active { 
+  border-color: var(--primary); 
+  background: var(--primary-light); 
+  color: var(--primary); 
+  font-weight: 600;
+}
+
+/* 菜谱详情模态框 */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.modal-overlay.active {
+  display: flex;
+}
+.modal {
+  background: white;
+  border-radius: 16px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 24px;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: #999;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-close:hover {
+  background: #f5f5f5;
+  color: #333;
+}
+.modal-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding-right: 40px;
+}
+.modal-meta {
+  color: #888;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+.modal-section {
+  margin-bottom: 20px;
+}
+.modal-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #E85D3A;
+  border-bottom: 2px solid #FFF0EC;
+  padding-bottom: 6px;
+}
+.modal-ingredients, .modal-seasonings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.modal-ing-tag {
+  background: #FFF0EC;
+  color: #E85D3A;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.modal-sea-tag {
+  background: #FFF8E1;
+  color: #F57C00;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.modal-steps {
+  list-style: none;
+  padding: 0;
+}
+.modal-steps li {
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+  line-height: 1.6;
+}
+.modal-steps li:last-child {
+  border-bottom: none;
+}
+.modal-steps li::before {
+  content: counter(step) ".";
+  counter-increment: step;
+  font-weight: 700;
+  color: #E85D3A;
+  margin-right: 8px;
+}
+.modal-tips {
+  background: #FFF8E1;
+  border-radius: 10px;
+  padding: 14px;
+}
+.modal-tip {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+.modal-tip:last-child {
+  margin-bottom: 0;
+}
+.modal-tip::before {
+  content: "💡 ";
+}
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🍳 随便吃点</h1>
+  <p>家里有啥吃啥，不纠结</p>
+  <div class="stats">
+    <span>🥬 冰箱食材 <strong id="statTotal">0</strong></span>
+    <span>📋 可做菜谱 <strong id="statRecipes">43</strong></span>
+    <span>📅 周日盘点</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('inventory',this)">
+    <span class="emoji">🥬</span>我的食材
+  </button>
+  <button class="tab" onclick="switchTab('recommend',this)">
+    <span class="emoji">🎲</span>随便吃点
+  </button>
+  <button class="tab" onclick="switchTab('allrecipes',this)">
+    <span class="emoji">📋</span>全部菜谱
+  </button>
+</div>
+
+<!-- Tab: 食材管理 -->
+<div id="tab-inventory" class="section active">
+  <!-- 周日盘点 -->
+  <div class="sun-card" id="sunCard">
+    <div class="day-label" id="dayLabel">📅 周日食材盘点</div>
+    <h3>🥬 本周冰箱盘点</h3>
+    <p id="sunHint">周末了！清点冰箱，一键录入本周食材吧</p>
+    <button class="btn btn-primary" onclick="startSundayEntry()" style="margin-top:8px;">
+      📝 开始盘点录入
+    </button>
+    <button class="btn btn-outline" onclick="quickClearInventory()" style="margin-left:8px;">
+      🔄 清空重新盘点
+    </button>
+  </div>
+
+  <!-- 食材输入 -->
+  <div class="card">
+    <div class="section-title">✏️ 录入食材</div>
+    <div class="input-group">
+      <input type="text" id="ingInput" placeholder="一句话录入：番茄、鸡蛋、排骨… 支持多食材自动拆分" 
+             onkeydown="if(event.key==='Enter')addIngredient()" x-webkit-speech>
+      <button class="btn btn-voice" id="voiceBtn" onclick="toggleVoice()" title="语音输入">🎤</button>
+      <button class="btn btn-primary" onclick="addIngredient()">添加</button>
+    </div>
+    <div id="voiceResult" style="font-size:13px;color:var(--primary);margin-bottom:8px;display:none;"></div>
+    <div class="voice-fallback" id="voiceFallback">
+      💡 语音识别需要 HTTPS，可访问 <a href="https://c248555a89dd41b5a1adf3f320f961ba.app.codebuddy.work/">CloudStudio 版</a>
+      或使用输入框右侧键盘 🎤 按钮（Safari 支持）
+    </div>
+    
+    <!-- 快捷食材 -->
+    <div class="quick-add">
+      <div class="title">🔥 常用食材，点击快速添加：</div>
+      <div class="quick-chips" id="quickChips"></div>
+    </div>
+  </div>
+
+  <!-- 荤食材 -->
+  <div class="card" id="meatCard">
+    <div class="section-title">🥩 荤食材 <span style="font-size:12px;color:var(--text-light);" id="meatCount"></span></div>
+    <div class="tag-list empty" id="meatTags"></div>
+  </div>
+
+  <!-- 素食材 -->
+  <div class="card" id="vegCard">
+    <div class="section-title">🥬 素食材 <span style="font-size:12px;color:var(--text-light);" id="vegCount"></span></div>
+    <div class="tag-list empty" id="vegTags"></div>
+  </div>
+</div>
+
+<!-- Tab: 随便吃点 -->
+<div id="tab-recommend" class="section">
+  <div class="card" style="text-align:center;">
+    <div class="section-title">🎲 冰箱里有货，点一下试试手气</div>
+    <div id="recSummary" style="font-size:13px;color:var(--text-light);margin-bottom:12px;"></div>
+    
+    <!-- 抽签大按钮 -->
+    <button class="btn btn-primary" onclick="rollTheDice()" id="rollBtn" style="width:100%;font-size:20px;padding:18px;border-radius:16px;">
+      🎲 随便吃点！
+    </button>
+    
+    <!-- 今日推荐结果 -->
+    <div id="rollResult" style="display:none;margin-top:16px;"></div>
+    
+    <!-- 过滤器 -->
+    <div class="filter-bar" style="margin-top:16px;" id="recFilters">
+      <button class="filter-chip active" onclick="setRecFilter('all',this)">不挑</button>
+      <button class="filter-chip" onclick="setRecFilter('汤',this)">🍲 汤</button>
+      <button class="filter-chip" onclick="setRecFilter('荤菜',this)">🥩 荤菜</button>
+      <button class="filter-chip" onclick="setRecFilter('素菜',this)">🥬 素菜</button>
+      <button class="filter-chip" onclick="setRecFilter('主食',this)">🍚 主食</button>
+      <button class="filter-chip" onclick="setRecFilter('凉菜小吃',this)">🥗 凉菜</button>
+      <button class="filter-chip" onclick="setRecFilter('水果',this)">🍉 水果</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tab: 全部菜谱 -->
+<div id="tab-allrecipes" class="section">
+  <div class="filter-bar" id="recipeFilters">
+    <button class="filter-chip active" onclick="setRecipeFilter('all',this)">全部</button>
+    <button class="filter-chip" onclick="setRecipeFilter('汤',this)">🍲 汤(9)</button>
+    <button class="filter-chip" onclick="setRecipeFilter('荤菜',this)">🥩 荤菜(18)</button>
+    <button class="filter-chip" onclick="setRecipeFilter('素菜',this)">🥬 素菜(12)</button>
+    <button class="filter-chip" onclick="setRecipeFilter('主食',this)">🍚 主食(2)</button>
+    <button class="filter-chip" onclick="setRecipeFilter('凉菜小吃',this)">🥗 凉菜(1)</button>
+    <button class="filter-chip" onclick="setRecipeFilter('水果',this)">🍉 水果(1)</button>
+  </div>
+  <div id="allRecipeList"></div>
+</div>
+
+<div class="voice-toast" id="voiceToast">
+  <div class="voice-dot"></div>
+  <span id="voiceText">正在聆听...</span>
+</div>
+
+<script>
+// ============ 菜谱数据 ============
+const RECIPES_DATA = {"recipes":[{"name":"紫菜虾滑汤","category":"汤","difficulty":"⭐⭐","ingredients":["虾滑","紫菜","鸡蛋"],"image":"汤/imgs/紫菜虾滑汤.jpg"},{"name":"冬瓜猪蹄汤","category":"汤","difficulty":"⭐⭐","ingredients":["猪蹄","冬瓜"],"image":"汤/imgs/冬瓜猪蹄汤.jpg"},{"name":"生菜牛肉丸汤","category":"汤","difficulty":"⭐","ingredients":["牛肉丸","生菜"],"image":"汤/imgs/生菜牛肉丸汤.jpg"},{"name":"海带苗蘑菇豆腐煎蛋汤","category":"汤","difficulty":"⭐⭐","ingredients":["海带苗","蘑菇","豆腐","鸡蛋"],"image":"汤/imgs/海带苗蘑菇豆腐煎蛋汤.jpg"},{"name":"番茄蛋花汤","category":"汤","difficulty":"⭐","ingredients":["番茄","鸡蛋"],"image":"汤/imgs/番茄蛋花汤.jpg"},{"name":"丝瓜蛋汤","category":"汤","difficulty":"⭐","ingredients":["丝瓜","鸡蛋"],"image":"汤/imgs/丝瓜蛋汤.jpg"},{"name":"番茄蛋汤","category":"汤","difficulty":"⭐","ingredients":["番茄","鸡蛋"],"image":"汤/imgs/番茄蛋汤.jpg"},{"name":"冬瓜扁尖开洋汤","category":"汤","difficulty":"⭐","ingredients":["冬瓜","扁尖笋","开洋"],"image":"汤/imgs/冬瓜扁尖开洋汤.jpg"},{"name":"酸辣汤","category":"汤","difficulty":"⭐⭐","ingredients":["豆腐","木耳","鸡蛋","胡萝卜"],"image":"荤菜/imgs/酸辣汤.jpg"},{"name":"清蒸鳜鱼","category":"荤菜","difficulty":"⭐⭐","ingredients":["鳜鱼","红椒丝"],"image":"荤菜/imgs/清蒸鳜鱼.jpg"},{"name":"红烧猪蹄","category":"荤菜","difficulty":"⭐⭐⭐","ingredients":["猪蹄"],"image":"荤菜/imgs/红烧猪蹄.jpg"},{"name":"洋葱牛肉片","category":"荤菜","difficulty":"⭐⭐","ingredients":["牛肉","洋葱","青椒"],"image":"荤菜/imgs/洋葱牛肉片.jpg"},{"name":"清蒸小黄鱼","category":"荤菜","difficulty":"⭐","ingredients":["小黄鱼"],"image":"荤菜/imgs/清蒸小黄鱼.jpg"},{"name":"咖喱鸡腿","category":"荤菜","difficulty":"⭐⭐","ingredients":["鸡腿","土豆","胡萝卜","洋葱"],"image":"荤菜/imgs/咖喱鸡腿.jpg"},{"name":"臭豆腐蒸肉饼","category":"荤菜","difficulty":"⭐⭐","ingredients":["臭豆腐","猪肉末"],"image":"荤菜/imgs/臭豆腐蒸肉饼.jpg"},{"name":"水煮河虾","category":"荤菜","difficulty":"⭐","ingredients":["河虾"],"image":"荤菜/imgs/水煮河虾.jpg"},{"name":"红烧排骨","category":"荤菜","difficulty":"⭐⭐⭐","ingredients":["猪小排"],"image":"荤菜/imgs/红烧排骨.jpg"},{"name":"毛豆烧鸡","category":"荤菜","difficulty":"⭐⭐","ingredients":["鸡腿","毛豆"],"image":"荤菜/imgs/毛豆烧鸡.jpg"},{"name":"红烧蛋饺","category":"荤菜","difficulty":"⭐⭐⭐","ingredients":["蛋饺","大白菜"],"image":"荤菜/imgs/红烧蛋饺.jpg"},{"name":"清蒸白水鱼","category":"荤菜","difficulty":"⭐⭐","ingredients":["白水鱼","红椒丝"],"image":"荤菜/imgs/清蒸白水鱼.jpg"},{"name":"羊肉卷炒香菜","category":"荤菜","difficulty":"⭐","ingredients":["羊肉卷","香菜"],"image":"荤菜/imgs/羊肉卷炒香菜.jpg"},{"name":"红烧肉蛋","category":"荤菜","difficulty":"⭐⭐⭐","ingredients":["五花肉","鸡蛋"],"image":"荤菜/imgs/红烧肉蛋.jpg"},{"name":"糖醋小排","category":"荤菜","difficulty":"⭐⭐⭐","ingredients":["猪小排"],"image":"荤菜/imgs/糖醋小排.jpg"},{"name":"椒盐大虾","category":"荤菜","difficulty":"⭐⭐","ingredients":["大虾","小米辣"],"image":"荤菜/imgs/椒盐大虾.jpg"},{"name":"豇豆炒肉沫","category":"荤菜","difficulty":"⭐⭐","ingredients":["豇豆","猪肉末"],"image":"荤菜/imgs/豇豆炒肉沫.jpg"},{"name":"麻婆豆腐","category":"荤菜","difficulty":"⭐⭐","ingredients":["豆腐","猪肉末"],"image":"荤菜/imgs/麻婆豆腐.jpg"},{"name":"酒香草头","category":"素菜","difficulty":"⭐","ingredients":["草头"],"image":"素菜/imgs/酒香草头.jpg"},{"name":"韭黄炒蛋","category":"素菜","difficulty":"⭐","ingredients":["韭黄","鸡蛋"],"image":"素菜/imgs/韭黄炒蛋.jpg"},{"name":"清炒西葫芦","category":"素菜","difficulty":"⭐","ingredients":["西葫芦"],"image":"素菜/imgs/清炒西葫芦.jpg"},{"name":"清炒四季豆","category":"素菜","difficulty":"⭐","ingredients":["四季豆"],"image":"素菜/imgs/清炒四季豆.jpg"},{"name":"丝瓜炒毛豆","category":"素菜","difficulty":"⭐","ingredients":["丝瓜","毛豆"],"image":"素菜/imgs/丝瓜炒毛豆.jpg"},{"name":"清炒地瓜叶","category":"素菜","difficulty":"⭐","ingredients":["地瓜叶"],"image":"素菜/imgs/清炒地瓜叶.jpg"},{"name":"炒豇豆","category":"素菜","difficulty":"⭐","ingredients":["豇豆"],"image":"素菜/imgs/炒豇豆.png"},{"name":"炒花菜","category":"素菜","difficulty":"⭐","ingredients":["花菜"],"image":"素菜/imgs/炒花菜.png"},{"name":"葱油蚕豆","category":"素菜","difficulty":"⭐","ingredients":["蚕豆"],"image":"素菜/imgs/葱油蚕豆.jpg"},{"name":"清炒红米苋","category":"素菜","difficulty":"⭐","ingredients":["红米苋"],"image":"素菜/imgs/清炒红米苋.jpg"},{"name":"番茄炒蛋","category":"素菜","difficulty":"⭐","ingredients":["番茄","鸡蛋"],"image":"素菜/imgs/番茄炒蛋.jpg"},{"name":"包菜胡萝卜粉丝","category":"素菜","difficulty":"⭐","ingredients":["包菜","胡萝卜","粉丝"],"image":"素菜/imgs/包菜胡萝卜粉丝.jpg"},{"name":"糖番茄","category":"水果","difficulty":"⭐","ingredients":["番茄"],"image":"凉菜小吃/imgs/糖番茄.jpg"},{"name":"番茄炝锅面","category":"主食","difficulty":"⭐⭐","ingredients":["面条","番茄","鸡蛋"],"image":"主食/imgs/番茄炝锅面.jpg"},{"name":"韭菜饼","category":"主食","difficulty":"⭐⭐","ingredients":["韭菜","鸡蛋","面粉"],"image":"主食/imgs/韭菜饼.jpg"},{"name":"擂椒茄子皮蛋","category":"凉菜小吃","difficulty":"⭐⭐","ingredients":["茄子","皮蛋","青线椒"],"image":"素菜/imgs/擂椒茄子皮蛋.jpg"}],"ingredients":["丝瓜","五花肉","冬瓜","包菜","四季豆","土豆","地瓜叶","大白菜","大虾","小米辣","小黄鱼","开洋","扁尖笋","木耳","毛豆","河虾","洋葱","海带苗","牛肉","牛肉丸","猪小排","猪肉末","猪蹄","生菜","番茄","白水鱼","皮蛋","粉丝","紫菜","红椒丝","红米苋","羊肉卷","胡萝卜","臭豆腐","花菜","茄子","草头","蘑菇","虾滑","蚕豆","蛋饺","西葫芦","豆腐","豇豆","青椒","青线椒","面条","面粉","韭菜","韭黄","香菜","鳜鱼","鸡腿","鸡蛋"],"ingredient_map":{"虾滑":["紫菜虾滑汤"],"紫菜":["紫菜虾滑汤"],"鸡蛋":["紫菜虾滑汤","海带苗蘑菇豆腐煎蛋汤","番茄蛋花汤","丝瓜蛋汤","番茄蛋汤","酸辣汤","红烧肉蛋","韭黄炒蛋","番茄炒蛋","番茄炝锅面","韭菜饼"],"猪蹄":["冬瓜猪蹄汤","红烧猪蹄"],"冬瓜":["冬瓜猪蹄汤","冬瓜扁尖开洋汤"],"牛肉丸":["生菜牛肉丸汤"],"生菜":["生菜牛肉丸汤"],"海带苗":["海带苗蘑菇豆腐煎蛋汤"],"蘑菇":["海带苗蘑菇豆腐煎蛋汤"],"豆腐":["海带苗蘑菇豆腐煎蛋汤","酸辣汤","麻婆豆腐"],"番茄":["番茄蛋花汤","番茄蛋汤","番茄炒蛋","糖番茄","番茄炝锅面"],"丝瓜":["丝瓜蛋汤","丝瓜炒毛豆"],"扁尖笋":["冬瓜扁尖开洋汤"],"开洋":["冬瓜扁尖开洋汤"],"木耳":["酸辣汤"],"胡萝卜":["酸辣汤","咖喱鸡腿","包菜胡萝卜粉丝"],"鳜鱼":["清蒸鳜鱼"],"红椒丝":["清蒸鳜鱼","清蒸白水鱼"],"牛肉":["洋葱牛肉片"],"洋葱":["洋葱牛肉片","咖喱鸡腿"],"青椒":["洋葱牛肉片"],"小黄鱼":["清蒸小黄鱼"],"鸡腿":["咖喱鸡腿","毛豆烧鸡"],"土豆":["咖喱鸡腿"],"臭豆腐":["臭豆腐蒸肉饼"],"猪肉末":["臭豆腐蒸肉饼","豇豆炒肉沫","麻婆豆腐"],"猪小排":["红烧排骨","糖醋小排"],"河虾":["水煮河虾"],"毛豆":["毛豆烧鸡","丝瓜炒毛豆"],"蛋饺":["红烧蛋饺"],"大白菜":["红烧蛋饺"],"白水鱼":["清蒸白水鱼"],"羊肉卷":["羊肉卷炒香菜"],"香菜":["羊肉卷炒香菜"],"五花肉":["红烧肉蛋"],"大虾":["椒盐大虾"],"小米辣":["椒盐大虾"],"豇豆":["豇豆炒肉沫","炒豇豆"],"草头":["酒香草头"],"韭黄":["韭黄炒蛋"],"西葫芦":["清炒西葫芦"],"四季豆":["清炒四季豆"],"地瓜叶":["清炒地瓜叶"],"花菜":["炒花菜"],"蚕豆":["葱油蚕豆"],"红米苋":["清炒红米苋"],"包菜":["包菜胡萝卜粉丝"],"粉丝":["包菜胡萝卜粉丝"],"面条":["番茄炝锅面"],"韭菜":["韭菜饼"],"面粉":["韭菜饼"],"茄子":["擂椒茄子皮蛋"],"皮蛋":["擂椒茄子皮蛋"],"青线椒":["擂椒茄子皮蛋"]},"classified":{"虾滑":"荤","紫菜":"素","鸡蛋":"荤","猪蹄":"荤","冬瓜":"素","牛肉丸":"荤","生菜":"素","海带苗":"素","蘑菇":"素","豆腐":"素","番茄":"素","丝瓜":"素","扁尖笋":"素","开洋":"荤","木耳":"素","胡萝卜":"素","鳜鱼":"荤","红椒丝":"素","牛肉":"荤","洋葱":"素","青椒":"素","小黄鱼":"荤","鸡腿":"荤","土豆":"素","臭豆腐":"荤","猪肉末":"荤","猪小排":"荤","河虾":"荤","毛豆":"素","蛋饺":"荤","大白菜":"素","白水鱼":"荤","羊肉卷":"荤","香菜":"素","五花肉":"荤","大虾":"荤","小米辣":"素","豇豆":"素","草头":"素","韭黄":"素","西葫芦":"素","四季豆":"素","地瓜叶":"素","花菜":"素","蚕豆":"素","红米苋":"素","包菜":"素","粉丝":"素","面条":"素","韭菜":"素","面粉":"素","茄子":"素","皮蛋":"荤","青线椒":"素"},"total_recipes":42,"total_ingredients":54};
+
+const RECIPES_DETAIL = {
+  "紫菜虾滑汤": {
+    difficulty: "⭐⭐",
+    ingredients: ["虾滑 150g", "紫菜 5g", "鸡蛋 1个"],
+    seasonings: ["盐 适量", "白胡椒粉 少许", "葱花 少许", "香油 几滴"],
+    steps: ["锅中烧开水，转中小火", "用勺子将虾滑挖成小丸子，依次放入水中", "虾滑浮起后，加入撕碎的紫菜", "打入蛋液，搅成蛋花", "加盐、白胡椒粉调味，撒葱花，淋香油出锅"],
+    tips: ["虾滑下锅时水温不要沸腾，80度左右最佳，虾滑不易散", "紫菜不要煮太久，口感会变差"]
+  },
+  "冬瓜猪蹄汤": {
+    difficulty: "⭐⭐",
+    ingredients: ["猪蹄 1只（约500g）", "冬瓜 300g", "姜片 3片", "葱结 1个"],
+    seasonings: ["料酒 适量", "盐 适量", "白胡椒粉 少许"],
+    steps: ["猪蹄洗净剁块，冷水下锅焯水，加料酒去腥，捞出洗净", "砂锅中放入猪蹄、姜片、葱结，加足量清水，大火烧开后转小火炖1.5小时", "冬瓜去皮切块，加入汤中继续炖30分钟", "加盐和白胡椒粉调味，撇去浮油即可"],
+    tips: ["猪蹄焯水后一定要用温水冲洗干净，否则汤色浑浊", "冬瓜后放，保持软糯口感不烂糊"]
+  },
+  "生菜牛肉丸汤": {
+    difficulty: "⭐",
+    ingredients: ["牛肉丸 8-10个", "生菜 1棵", "姜丝 少许"],
+    seasonings: ["盐 适量", "白胡椒粉 少许"],
+    steps: ["锅中烧水，加姜丝煮开", "放入牛肉丸，中火煮至丸子浮起（约5分钟）", "加入撕开的生菜，煮至生菜刚变软即可", "加盐和白胡椒粉调味出锅"],
+    tips: ["生菜不要煮太久，保持脆嫩口感", "牛肉丸用超市冷冻的潮汕牛肉丸即可"]
+  },
+  "海带苗蘑菇豆腐煎蛋汤": {
+    difficulty: "⭐⭐",
+    ingredients: ["海带苗 100g", "蘑菇 5朵", "豆腐 1块", "鸡蛋 1个"],
+    seasonings: ["盐 适量", "香油 几滴"],
+    steps: ["豆腐切小块，蘑菇切片", "锅中少许油，打入鸡蛋煎至两面金黄，盛出切块", "锅中加水烧开，放入豆腐和蘑菇煮5分钟", "加入海带苗和煎蛋块，煮2分钟", "加盐调味，淋香油出锅"],
+    tips: ["海带苗很嫩，最后放煮一两分钟即可", "煎蛋先煎再煮，汤会更有奶香味"]
+  },
+  "番茄蛋花汤": {
+    difficulty: "⭐",
+    ingredients: ["番茄 1个", "鸡蛋 2个", "葱花 少许"],
+    seasonings: ["盐 适量", "香油 几滴"],
+    steps: ["番茄去皮切小块", "锅中少许油，下番茄块翻炒出汁", "加入适量清水烧开，煮3分钟", "鸡蛋打散，沿锅边慢慢倒入蛋液，不要搅动，待蛋液凝固后用勺子轻轻推散", "加盐调味，撒葱花，淋香油出锅"],
+    tips: ["蛋液要慢慢倒，边倒边微微晃动锅，蛋花才薄且漂亮", "番茄先用油炒一下，汤色更红更浓"]
+  },
+  "丝瓜蛋汤": {
+    difficulty: "⭐",
+    ingredients: ["丝瓜 1根", "鸡蛋 2个", "姜丝 少许"],
+    seasonings: ["盐 适量", "香油 几滴"],
+    steps: ["丝瓜去皮切滚刀块", "锅中少许油，下姜丝爆香，加入丝瓜翻炒至微微变软", "加适量清水烧开，煮3-5分钟至丝瓜透明", "鸡蛋打散，沿锅边淋入，形成蛋花", "加盐调味，淋香油出锅"],
+    tips: ["丝瓜切好后如果不立刻用，泡在水里防止氧化变黑", "丝瓜要煮到透明才好吃"]
+  },
+  "番茄蛋汤": {
+    difficulty: "⭐",
+    ingredients: ["番茄 1个", "鸡蛋 2个", "葱花 少许"],
+    seasonings: ["盐 适量", "食用油 少许"],
+    steps: ["番茄洗净切小块", "锅中加适量水，放入番茄块烧开，煮5分钟至番茄出汁", "鸡蛋打散，慢慢倒入汤中搅成蛋花", "加盐调味，撒葱花出锅"],
+    tips: ["与番茄蛋花汤的区别：此汤不先炒番茄，更清淡", "想浓郁可以先用油炒番茄再加水煮"]
+  },
+  "冬瓜扁尖开洋汤": {
+    difficulty: "⭐",
+    ingredients: ["冬瓜 400g", "扁尖笋 2根", "开洋（干虾仁）20g", "姜片 2片"],
+    seasonings: ["盐 适量（扁尖本身有咸味，酌情添加）", "料酒 少许"],
+    steps: ["扁尖笋提前浸泡2小时，撕成细丝，挤干水分", "开洋用温水加料酒泡发15分钟", "冬瓜去皮去籽切薄片", "锅中加水，放入扁尖丝、开洋和姜片，大火烧开转小火煮15分钟", "加入冬瓜片，继续煮10分钟至冬瓜软透", "尝味道后酌情加盐调味"],
+    tips: ["这是上海经典家常汤，扁尖和开洋都是天然提鲜物", "扁尖笋本身很咸，一定要泡透并尝过再决定是否加盐"]
+  },
+  "酸辣汤": {
+    difficulty: "⭐⭐",
+    ingredients: ["豆腐 1块", "木耳 少许", "鸡蛋 1个", "胡萝卜 半根", "淀粉水 适量"],
+    seasonings: ["醋 适量", "白胡椒粉 适量", "盐 适量", "香油 几滴", "葱花 少许"],
+    steps: ["豆腐切丝，木耳泡发切丝，胡萝卜切丝", "锅中加水烧开，放入豆腐丝、木耳丝、胡萝卜丝煮5分钟", "加盐、醋、白胡椒粉调味", "淀粉水勾芡，搅拌至汤变浓稠", "淋入蛋液搅成蛋花，关火", "撒葱花，淋香油出锅"],
+    tips: ["白胡椒粉的量要够，这是酸辣汤的灵魂", "勾芡不要太厚，薄薄一层挂汁即可"]
+  },
+  "清蒸鳜鱼": {
+    difficulty: "⭐⭐",
+    ingredients: ["鳜鱼 1条（约500g）", "葱丝 适量", "姜丝 适量", "红椒丝 少许"],
+    seasonings: ["蒸鱼豉油 2汤匙", "料酒 1汤匙", "食用油 适量"],
+    steps: ["鳜鱼去鳞去内脏洗净，鱼身两面划几刀", "鱼身抹料酒，肚内塞姜片和葱段，腌10分钟", "盘底垫葱段和姜片，放上鳜鱼", "大火蒸8-10分钟（根据鱼大小调整）", "蒸好后倒掉盘中蒸出的汤汁，铺上葱姜丝和红椒丝", "淋上蒸鱼豉油，烧热油浇在葱姜丝上激出香味"],
+    tips: ["蒸鱼时间不宜过长，筷子能轻松插入鱼肉即熟", "倒掉蒸鱼汤汁是关键，否则有腥味"]
+  },
+  "红烧猪蹄": {
+    difficulty: "⭐⭐⭐",
+    ingredients: ["猪蹄 1只（约800g）", "姜片 3片", "葱段 2段", "八角 2个", "桂皮 1小块"],
+    seasonings: ["生抽 3汤匙", "老抽 1汤匙", "料酒 2汤匙", "冰糖 15g", "盐 适量"],
+    steps: ["猪蹄剁块，冷水下锅焯水，加料酒，煮开后捞出洗净", "锅中少许油，下冰糖小火炒至焦糖色", "放入猪蹄翻炒上色，加入姜葱、八角、桂皮", "加生抽、老抽、料酒翻炒", "加入没过猪蹄的热水，大火烧开转小火炖1.5-2小时", "最后大火收汁至浓稠，加盐调味"],
+    tips: ["炒糖色要小火，冰糖比白糖颜色更亮", "炖煮时一定要加热水，冷水会使猪蹄收紧"]
+  },
+  "洋葱牛肉片": {
+    difficulty: "⭐⭐",
+    ingredients: ["牛肉 250g", "洋葱 半个", "青椒 1个", "姜片 2片"],
+    seasonings: ["生抽 1汤匙", "料酒 1汤匙", "蚝油 1汤匙", "淀粉 少许", "食用油 适量"],
+    steps: ["牛肉逆纹切薄片，加生抽、料酒、淀粉抓匀，腌15分钟", "洋葱切块，青椒切块", "锅中热油，下姜片爆香，大火滑入牛肉片翻炒至变色盛出", "锅中留油，下洋葱炒至透明，加入青椒翻炒", "倒回牛肉，加蚝油翻炒均匀出锅"],
+    tips: ["牛肉要逆纹切，加淀粉腌制可以保持嫩滑", "大火快炒，牛肉才不老"]
+  },
+  "清蒸小黄鱼": {
+    difficulty: "⭐",
+    ingredients: ["小黄鱼 4-5条", "葱丝 适量", "姜丝 适量"],
+    seasonings: ["蒸鱼豉油 2汤匙", "料酒 1汤匙", "食用油 适量"],
+    steps: ["小黄鱼去鳞去内脏洗净，鱼身抹料酒腌10分钟", "盘底铺姜丝葱段，放上小黄鱼", "大火蒸6-8分钟", "倒掉蒸出汤汁，铺上葱姜丝", "淋蒸鱼豉油，浇热油激香"],
+    tips: ["小黄鱼个头小，蒸制时间短，不要蒸过头", "蒸鱼豉油本身就咸，一般不需再加盐"]
+  },
+  "咖喱鸡腿": {
+    difficulty: "⭐⭐",
+    ingredients: ["鸡腿 2个", "土豆 1个", "胡萝卜 半根", "洋葱 半个"],
+    seasonings: ["咖喱块 1盒（约100g）", "食用油 适量"],
+    steps: ["鸡腿切块焯水，土豆和胡萝卜切块，洋葱切块", "锅中热油，下洋葱炒出香味", "放入鸡腿块翻炒至表面金黄", "加入土豆和胡萝卜翻炒", "加水没过食材，大火烧开后转小火炖20分钟", "放入咖喱块搅拌融化，继续炖10分钟至浓稠"],
+    tips: ["咖喱块本身有咸味，一般不用再加盐", "土豆不要切太小，否则容易煮烂"]
+  },
+  "红烧肋排": {
+    difficulty: "⭐⭐",
+    ingredients: ["猪肋排 500g", "姜片 3片", "葱段 2段", "八角 1个"],
+    seasonings: ["生抽 2汤匙", "老抽 1汤匙", "料酒 2汤匙", "冰糖 10g", "盐 适量"],
+    steps: ["肋排剁段，冷水下锅焯水，捞出洗净", "锅中少许油，下冰糖炒出糖色", "放入肋排翻炒上色，加姜葱、八角", "加生抽、老抽、料酒翻炒", "加热水没过排骨，大火烧开转小火炖40分钟", "大火收汁至浓稠，加盐调味"],
+    tips: ["收汁时注意翻动，防止粘锅", "糖色要炒到琥珀色，太早下排骨会发苦"]
+  },
+  "水煮河虾": {
+    difficulty: "⭐",
+    ingredients: ["河虾 300g", "姜片 3片", "葱段 2段"],
+    seasonings: ["料酒 1汤匙", "醋 适量（蘸料）", "酱油 适量（蘸料）"],
+    steps: ["河虾洗净，剪去虾须", "锅中加水，放入姜片、葱段、料酒烧开", "水沸后倒入河虾，煮至虾变红弯曲（约2-3分钟）", "捞出沥干，配醋酱油蘸食"],
+    tips: ["河虾不宜煮太久，变红即可捞出", "上海人习惯蘸醋和酱油吃"]
+  },
+  "红烧排骨": {
+    difficulty: "⭐⭐⭐",
+    ingredients: ["猪小排 500g", "姜片 3片", "葱段 2段", "八角 2个", "桂皮 1小块", "香叶 2片"],
+    seasonings: ["生抽 3汤匙", "老抽 1汤匙", "料酒 2汤匙", "冰糖 20g", "盐 适量"],
+    steps: ["排骨冷水下锅焯水，煮开撇去浮沫，捞出洗净", "锅中少许油，下冰糖小火炒至焦糖色", "倒入排骨翻炒上色，加入姜片、葱段、八角、桂皮、香叶", "加生抽、老抽、料酒翻炒均匀", "加热水没过排骨，大火烧开转小火炖50分钟", "大火收汁至汤汁浓稠挂在排骨上"],
+    tips: ["收汁时要不断翻动，让每块排骨均匀裹上酱汁", "上海本帮红烧讲究浓油赤酱，老抽不要少"]
+  },
+  "毛豆烧鸡": {
+    difficulty: "⭐⭐",
+    ingredients: ["鸡腿 2个（或半只鸡）", "毛豆 150g", "姜片 2片", "干辣椒 2-3个"],
+    seasonings: ["生抽 2汤匙", "老抽 1汤匙", "料酒 1汤匙", "冰糖 少许", "盐 适量"],
+    steps: ["鸡腿切块焯水，毛豆剥壳洗净", "锅中热油，下姜片和干辣椒爆香", "放入鸡块翻炒至表面微焦", "加生抽、老抽、料酒、冰糖翻炒上色", "加水没过鸡块，大火烧开转小火炖30分钟", "加入毛豆继续炖10分钟，大火收汁"],
+    tips: ["毛豆不要放太早，否则会煮烂变黄", "鸡腿肉比鸡胸肉更适合烧制，更嫩不柴"]
+  },
+  "红烧蛋饺": {
+    difficulty: "⭐⭐⭐",
+    ingredients: ["蛋饺 10个", "大白菜 适量", "姜片 2片"],
+    seasonings: ["生抽 2汤匙", "老抽 1汤匙", "料酒 1汤匙", "糖 少许", "盐 适量"],
+    steps: ["大白菜切大块", "锅中少许油，下姜片爆香", "放入蛋饺轻轻煎至两面微黄", "加生抽、老抽、料酒、糖和适量清水", "加入大白菜，大火烧开转小火炖15分钟", "大火收汁，加盐调味"],
+    tips: ["蛋饺是上海本帮经典菜，可用超市冷冻蛋饺", "煎蛋饺时动作要轻，避免破皮"]
+  },
+  "清蒸白水鱼": {
+    difficulty: "⭐⭐",
+    ingredients: ["白水鱼 1条（约600g）", "葱丝 适量", "姜丝 适量", "红椒丝 少许"],
+    seasonings: ["蒸鱼豉油 2汤匙", "料酒 1汤匙", "食用油 适量"],
+    steps: ["白水鱼去鳞去内脏洗净，两面斜划几刀", "鱼身抹料酒，肚内塞姜片葱段，腌10分钟", "盘底垫葱姜，放上鱼，大火蒸8-10分钟", "倒掉蒸出汤汁，铺上葱姜丝和红椒丝", "淋蒸鱼豉油，浇热油激出香味"],
+    tips: ["白水鱼肉嫩刺少，上海人常蒸着吃", "蒸好后倒掉汤汁是去腥关键"]
+  },
+  "羊肉卷炒香菜": {
+    difficulty: "⭐",
+    ingredients: ["羊肉卷 200g", "香菜 1把", "姜丝 少许"],
+    seasonings: ["生抽 1汤匙", "料酒 1汤匙", "盐 适量", "食用油 适量"],
+    steps: ["香菜洗净切段，羊肉卷解冻", "锅中热油，下姜丝爆香", "放入羊肉卷大火翻炒至变色", "加生抽、料酒翻炒均匀", "加入香菜快速翻炒几下即出锅"],
+    tips: ["香菜最后放，不要炒太久，保持翠绿和香气", "羊肉卷用火锅那种即可，省去切肉功夫"]
+  },
+  "红烧肉蛋": {
+    difficulty: "⭐⭐⭐",
+    ingredients: ["五花肉 400g", "鸡蛋 4个", "姜片 3片", "葱段 2段", "八角 2个", "桂皮 1小块"],
+    seasonings: ["生抽 3汤匙", "老抽 1.5汤匙", "料酒 2汤匙", "冰糖 20g", "盐 适量"],
+    steps: ["五花肉切块冷水下锅焯水，捞出洗净", "鸡蛋煮熟剥壳，用刀在蛋白上划几刀方便入味", "锅中少许油，下冰糖炒出糖色", "放入五花肉翻炒上色，加姜葱、八角、桂皮", "加生抽、老抽、料酒翻炒均匀", "加热水没过肉块，大火烧开转小火炖40分钟", "放入鸡蛋继续炖20分钟，大火收汁"],
+    tips: ["鸡蛋划刀后更容易吸收汤汁，颜色更均匀", "红烧肉蛋是上海经典家常菜，浓油赤酱"]
+  },
+  "糖醋小排": {
+    difficulty: "⭐⭐⭐",
+    ingredients: ["猪小排 500g", "姜片 2片", "葱段 1段", "白芝麻 少许"],
+    seasonings: ["料酒 2汤匙", "生抽 1汤匙", "香醋 3汤匙", "白糖 3汤匙", "番茄酱 1汤匙", "盐 少许"],
+    steps: ["排骨冷水下锅焯水，加料酒，煮开后捞出洗净", "锅中加少许油，放入排骨煎至两面微黄", "加入姜片、葱段爆香", "加生抽、料酒、白糖、香醋、番茄酱和适量水", "大火烧开后转小火炖30分钟", "大火收汁至浓稠挂满排骨，撒白芝麻出锅"],
+    tips: ["糖和醋的比例约为1:1，可根据口味微调", "最后收汁时火不要太大，防止糖焦"]
+  },
+  "椒盐大虾": {
+    difficulty: "⭐⭐",
+    ingredients: ["大虾 10-12只", "蒜末 适量", "葱末 适量", "小米辣 2个"],
+    seasonings: ["椒盐 适量", "料酒 1汤匙", "食用油 适量"],
+    steps: ["大虾剪去虾须虾脚，开背去虾线，加料酒腌10分钟", "锅中多放油，烧至六成热，放入大虾炸至金黄捞出", "锅中留少许油，下蒜末和小米辣爆香", "倒回大虾，撒上椒盐和葱末翻炒均匀出锅"],
+    tips: ["虾开背更容易入味，炸的时候也会卷成漂亮的虾球", "复炸一次口感更脆"]
+  },
+  "豇豆炒肉沫": {
+    difficulty: "⭐⭐",
+    ingredients: ["豇豆 250g", "猪肉末 100g", "蒜末 适量", "姜末 少许"],
+    seasonings: ["生抽 1汤匙", "蚝油 1汤匙", "盐 适量", "食用油 适量"],
+    steps: ["豇豆洗净切小段", "锅中热油，下肉沫翻炒至变色，加生抽翻炒", "放入姜末蒜末爆香", "加入豇豆段大火翻炒3-4分钟", "加蚝油和盐调味，加少许水焖2分钟至豇豆熟透", "大火收汁出锅"],
+    tips: ["豇豆一定要炒熟透，生的吃了会不舒服", "可以先焯水再炒，颜色更翠绿"]
+  },
+  "麻婆豆腐": {
+    difficulty: "⭐⭐",
+    ingredients: ["嫩豆腐 1盒（约400g）", "猪肉末 80g", "蒜末 适量", "姜末 少许", "葱花 适量"],
+    seasonings: ["郫县豆瓣酱 1汤匙（上海家庭版减量）", "生抽 1汤匙", "老抽 半汤匙", "白糖 半茶匙", "花椒粉 少许（比川味版减量）", "淀粉水 适量", "食用油 适量"],
+    steps: ["嫩豆腐切成2cm见方的小块，放入加了少许盐的热水中浸泡5分钟（定型不易碎）", "猪肉末加少许生抽和料酒抓匀，腌5分钟", "锅中热油，下姜末蒜末爆香，加入豆瓣酱小火炒出红油", "放入肉末翻炒至变色", "加入半碗清水或高汤，加生抽、老抽、白糖，煮开", "轻轻放入沥干的豆腐块，不要翻动，中小火煮5-8分钟让豆腐入味", "淀粉水勾薄芡，撒少许花椒粉，轻轻推匀", "撒葱花出锅"],
+    tips: ["上海本帮版麻婆豆腐相比川味版减辣减麻，加少许白糖提鲜", "豆腐选嫩豆腐或绢豆腐口感最佳，但操作要轻防止碎掉", "豆瓣酱含盐，生抽和盐的量要酌情减少", "用热水先泡豆腐可以定型，煮的时候不怕散"]
+  },
+  "酒香草头": {
+    difficulty: "⭐",
+    ingredients: ["草头（苜蓿）300g"],
+    seasonings: ["白酒（或料酒）1汤匙", "盐 适量", "食用油 适量"],
+    steps: ["草头摘去老梗，洗净沥干", "锅中多放些油，大火烧热", "倒入草头快速翻炒", "淋入白酒，加盐调味，翻炒几下立即出锅"],
+    tips: ["上海经典时令菜，草头要大火快炒，全程不超过1分钟", "白酒是灵魂，一定要沿着锅边淋入"]
+  },
+  "韭黄炒蛋": {
+    difficulty: "⭐",
+    ingredients: ["韭黄 200g", "鸡蛋 3个"],
+    seasonings: ["盐 适量", "食用油 适量"],
+    steps: ["韭黄洗净切段，鸡蛋打散", "锅中热油，倒入蛋液炒至半凝固，盛出", "锅中留油，放入韭黄大火翻炒至微软", "倒回鸡蛋，加盐翻炒均匀出锅"],
+    tips: ["韭黄不要炒太久，保持脆嫩口感", "蛋先炒至半熟盛出，最后回锅口感更嫩"]
+  },
+  "清炒西葫芦": {
+    difficulty: "⭐",
+    ingredients: ["西葫芦 1个", "蒜片 2瓣"],
+    seasonings: ["盐 适量", "食用油 适量"],
+    steps: ["西葫芦洗净切片（不用太薄）", "锅中热油，下蒜片爆香", "放入西葫芦片大火翻炒3-4分钟", "加盐调味，炒至西葫芦变软但仍有些脆度即可出锅"],
+    tips: ["西葫芦出水量不大，不用额外加水", "片不要太薄，太薄容易炒碎"]
+  },
+  "清炒四季豆": {
+    difficulty: "⭐",
+    ingredients: ["四季豆 300g", "蒜末 适量"],
+    seasonings: ["盐 适量", "食用油 适量"],
+    steps: ["四季豆摘去两头和筋，掰成小段", "锅中热油，下蒜末爆香", "放入四季豆大火翻炒，加少许水焖煮3-4分钟", "炒至四季豆完全熟透（颜色变深绿），加盐调味出锅"],
+    tips: ["四季豆必须完全炒熟，否则有毒素", "比起先焯水，直接炒更有豆香味"]
+  },
+  "丝瓜炒毛豆": {
+    difficulty: "⭐",
+    ingredients: ["丝瓜 1根", "毛豆 100g"],
+    seasonings: ["盐 适量", "食用油 适量"],
+    steps: ["丝瓜去皮切滚刀块，毛豆剥壳", "锅中热油，先下毛豆翻炒2分钟", "加入丝瓜继续翻炒3-4分钟，丝瓜会出一些水", "加盐调味，炒至丝瓜透明软烂即可出锅"],
+    tips: ["丝瓜切好后如果不马上用，泡在水里防氧化", "夏天时令菜，清淡爽口"]
+  },
+  "清炒地瓜叶": {
+    difficulty: "⭐",
+    ingredients: ["地瓜叶（红薯叶）300g", "蒜末 适量"],
+    seasonings: ["盐 适量", "食用油 适量"],
+    steps: ["地瓜叶摘去老梗，嫩叶洗净沥干", "锅中热油，下蒜末爆香", "大火倒入地瓜叶快速翻炒", "加盐调味，翻炒至叶子变软即可出锅"],
+    tips: ["火候要大，速度要快，保持翠绿色", "地瓜叶营养丰富，是南方常见的家常绿叶菜"]
+  },
+  "炒豇豆": {
+    difficulty: "⭐",
+    ingredients: ["豇豆 300g", "蒜末 适量"],
+    seasonings: ["盐 适量", "食用油 适量"],
+    steps: ["豇豆洗净切段（约3cm长）", "锅中热油，下蒜末爆香", "放入豇豆大火翻炒，加少许水焖3-4分钟", "炒至豇豆完全熟透，加盐调味出锅"],
+    tips: ["豇豆一定要炒熟，可以尝一下确认没有豆腥味", "搭配肉沫做成豇豆炒肉沫也很好吃"]
+  },
+  "炒花菜": {
+    difficulty: "⭐",
+    ingredients: ["花菜 1个", "蒜片 3瓣"],
+    seasonings: ["生抽 1汤匙", "盐 适量", "食用油 适量"],
+    steps: ["花菜掰成小朵，洗净沥干", "锅中热油，下蒜片爆香", "放入花菜大火翻炒，加少许水焖2-3分钟", "加生抽和盐调味，炒至花菜断生即可出锅"],
+    tips: ["花菜小朵更容易入味熟透", "喜欢脆口感可以缩短焖的时间"]
+  },
+  "葱油蚕豆": {
+    difficulty: "⭐",
+    ingredients: ["鲜蚕豆 300g", "小葱 3根"],
+    seasonings: ["盐 适量", "白糖 少许", "食用油 适量"],
+    steps: ["蚕豆去壳剥出豆瓣，小葱切葱花", "锅中多放油，放入大部分葱花小火炸至葱油（葱变深黄捞出弃去）", "放入蚕豆瓣翻炒2-3分钟", "加少许水焖煮3-4分钟至蚕豆酥软", "加盐和少许糖调味，撒上剩余葱花翻匀出锅"],
+    tips: ["上海时令菜，春天蚕豆最新鲜", "葱油多放些，蚕豆吸收葱油更香"]
+  },
+  "清炒红米苋": {
+    difficulty: "⭐",
+    ingredients: ["红米苋 300g", "蒜末 适量"],
+    seasonings: ["盐 适量", "食用油 适量"],
+    steps: ["红米苋摘去老梗，洗净沥干", "锅中热油，下蒜末爆香", "大火放入红米苋翻炒，苋菜会出红色汁水", "加盐调味，炒至叶子变软即可出锅"],
+    tips: ["红米苋炒出的红色汤汁很漂亮，可以用来拌饭", "上海人夏天特别喜欢吃苋菜"]
+  },
+  "番茄炒蛋": {
+    difficulty: "⭐",
+    ingredients: ["番茄 2个", "鸡蛋 3个", "葱花 少许"],
+    seasonings: ["盐 适量", "白糖 1茶匙", "梅林牌番茄沙司 1汤匙", "食用油 适量"],
+    steps: ["番茄洗净切块，鸡蛋打散", "锅中热油，倒入蛋液炒至凝固盛出", "锅中留油，放入番茄块翻炒至出汁软烂", "加入梅林牌番茄沙司、盐和白糖调味", "倒回鸡蛋翻炒均匀，撒葱花出锅"],
+    tips: ["上海本帮番茄炒蛋一定要加梅林牌番茄沙司，是灵魂调料", "番茄要炒到软烂出汁才好吃", "糖的量不要太多，提鲜即可"]
+  },
+  "包菜胡萝卜粉丝": {
+    difficulty: "⭐",
+    ingredients: ["包菜（卷心菜）半个", "胡萝卜 半根", "粉丝 1把", "蒜末 适量"],
+    seasonings: ["生抽 1汤匙", "盐 适量", "食用油 适量"],
+    steps: ["粉丝提前泡软，包菜手撕成小块，胡萝卜切丝", "锅中热油，下蒜末爆香", "放入胡萝卜丝翻炒1分钟", "加入包菜大火翻炒至变软", "放入粉丝，加生抽和盐翻炒均匀", "加少许水焖1分钟，让粉丝吸收味道，翻匀出锅"],
+    tips: ["包菜手撕比刀切更好吃，断面不规则更容易入味", "粉丝泡软后剪短一些方便翻炒"]
+  },
+  "糖番茄": {
+    difficulty: "⭐",
+    ingredients: ["番茄 2个（选择熟透偏硬的）"],
+    seasonings: ["白砂糖 适量"],
+    steps: ["番茄洗净，切成薄片，摆放在盘中", "均匀撒上一层白砂糖", "放入冰箱冷藏15-20分钟", "取出即可食用"],
+    tips: ["上海人夏日经典小食，也叫\"白糖拌番茄\"", "番茄选硬一点的，切出来片型完整", "冷藏后口感更佳，番茄的酸甜加上糖的甜味很解暑"]
+  },
+  "番茄炝锅面": {
+    difficulty: "⭐⭐",
+    ingredients: ["面条（挂面或手擀面）200g", "番茄 1个", "鸡蛋 1个", "葱花 适量", "姜片 少许"],
+    seasonings: ["盐 适量", "生抽 1汤匙", "食用油 适量"],
+    steps: ["番茄切小块", "锅中热油，打入鸡蛋煎至两面金黄，盛出", "锅中留油，下姜片和番茄块翻炒至出汁", "加适量清水烧开，放入煎蛋", "下入面条煮至熟透（挂面约3-4分钟）", "加盐和生抽调味，撒葱花出锅"],
+    tips: ["番茄炝锅的关键是先炒番茄出汁，汤底才浓郁", "面条不要煮太软，保持有些嚼劲"]
+  },
+  "韭菜饼": {
+    difficulty: "⭐⭐",
+    ingredients: ["韭菜 200g", "鸡蛋 2个", "面粉 200g", "水 适量"],
+    seasonings: ["盐 适量", "食用油 适量"],
+    steps: ["韭菜洗净切碎", "面粉中打入鸡蛋，加入韭菜碎和适量水，搅拌成糊状", "加入盐调味，面糊不宜太稠也不宜太稀", "平底锅刷油，舀入一勺面糊摊成薄饼", "中小火煎至两面金黄即可"],
+    tips: ["面糊稀一点摊出来的饼更薄更脆", "可以根据喜好加入虾皮或粉丝增加口感"]
+  },
+  "擂椒茄子皮蛋": {
+    difficulty: "⭐⭐",
+    ingredients: ["茄子 2根", "皮蛋 2个", "青线椒 3-4根", "蒜末 适量"],
+    seasonings: ["生抽 2汤匙", "香醋 1汤匙", "芝麻油 1汤匙", "盐 少许", "辣椒油 适量（可选）"],
+    steps: ["茄子洗净，对半切开，上锅蒸15分钟至软烂", "青线椒放入干锅中，小火煸至表面起虎皮", "皮蛋去壳，切成小块", "蒸好的茄子撕成条状", "将茄子、皮蛋、擂椒放入大碗中", "加入蒜末、生抽、香醋、芝麻油和少许盐", "用勺子或擀面杖将所有材料捣碎混合均匀", "装盘，可淋辣椒油提味"],
+    tips: ["\"擂\"的意思就是捣碎混合，让各种食材的味道充分融合", "青线椒一定要煸到起虎皮，才有焦香味", "皮蛋选溏心的，口感更好"]
+  },
+};
+
+const RECIPES = RECIPES_DATA.recipes;
+const INGREDIENT_MAP = RECIPES_DATA.ingredient_map;
+const CLASSIFIED = RECIPES_DATA.classified;
+
+// 频繁使用的食材（用于快捷添加）
+const FREQ_INGREDIENTS = ["鸡蛋","番茄","豆腐","猪肉末","猪小排","鸡腿","土豆","胡萝卜","洋葱","青椒","生菜","冬瓜","丝瓜","毛豆","豇豆","韭菜","韭黄","大白菜","包菜","花菜","茄子","香菜","面条","面粉","鳜鱼","大虾","海带苗","蘑菇","木耳","四季豆","五花肉","牛肉","小黄鱼"];
+
+
+// ============ 菜谱详情模态框 ============
+function showRecipeDetail(name) {
+  const detail = RECIPES_DETAIL[name];
+  if (!detail) return;
+  
+  document.getElementById('modalTitle').textContent = name;
+  document.getElementById('modalMeta').textContent = detail.difficulty;
+  
+  // 食材
+  const ingDiv = document.getElementById('modalIngredients');
+  ingDiv.innerHTML = detail.ingredients.map(i => 
+    '<span class="modal-ing-tag">' + i + '</span>'
+  ).join('');
+  
+  // 调料
+  const seaDiv = document.getElementById('modalSeasonings');
+  seaDiv.innerHTML = detail.seasonings.map(s => 
+    '<span class="modal-sea-tag">' + s + '</span>'
+  ).join('');
+  
+  // 步骤
+  const stepsOl = document.getElementById('modalSteps');
+  stepsOl.innerHTML = detail.steps.map(s => 
+    '<li>' + s + '</li>'
+  ).join('');
+  
+  // 小贴士
+  const tipsSection = document.getElementById('modalTipsSection');
+  if (detail.tips && detail.tips.length > 0) {
+    tipsSection.style.display = 'block';
+    const tipsDiv = document.getElementById('modalTips');
+    tipsDiv.innerHTML = detail.tips.map(t => 
+      '<div class="modal-tip">' + t + '</div>'
+    ).join('');
+  } else {
+    tipsSection.style.display = 'none';
+  }
+  
+  document.getElementById('modalOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(event) {
+  if (event && event.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// ESC 关闭模态框
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ============ 状态管理 ============
+let inventory = {};      // { ingredient: { type: '荤'|'素', addedAt: timestamp } }
+let recFilter = 'all';
+let recipeFilter = 'all';
+let isListening = false;
+let recognition = null;
+
+// ============ 初始化 ============
+function init() {
+  loadInventory();
+  renderQuickChips();
+  renderInventory();
+  checkSunday();
+}
+
+function loadInventory() {
+  try {
+    const saved = localStorage.getItem('family_meal_inventory');
+    if (saved) inventory = JSON.parse(saved);
+  } catch(e) { inventory = {}; }
+}
+
+function saveInventory() {
+  localStorage.setItem('family_meal_inventory', JSON.stringify(inventory));
+  updateStats();
+}
+
+function updateStats() {
+  const count = Object.keys(inventory).length;
+  document.getElementById('statTotal').textContent = count;
+}
+
+// ============ 周日检测 ============
+function checkSunday() {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sunday
+  const label = document.getElementById('dayLabel');
+  const hint = document.getElementById('sunHint');
+  const card = document.getElementById('sunCard');
+  
+  if (day === 0) {
+    label.textContent = '📅 今天是周日！';
+    label.style.background = '#FF5722';
+    hint.textContent = '周末盘点时间！清点冰箱，一键录入本周食材';
+  } else {
+    const daysLeft = 7 - day;
+    label.textContent = `📅 距周日还有 ${daysLeft} 天`;
+    hint.textContent = '随时可以录入食材，周日统一盘点更新';
+  }
+}
+
+// ============ 语音识别 ============
+const HAS_SPEECH = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+// 页面加载时初始化语音状态
+(function initVoice() {
+  const btn = document.getElementById('voiceBtn');
+  if (!HAS_SPEECH) {
+    btn.classList.add('disabled');
+    btn.title = '语音识别需要 HTTPS 环境';
+    btn.onclick = function() {
+      document.getElementById('voiceFallback').classList.toggle('show');
+    };
+    document.getElementById('voiceFallback').classList.add('show');
+  }
+})();
+
+function toggleVoice() {
+  if (!HAS_SPEECH) {
+    document.getElementById('voiceFallback').classList.toggle('show');
+    return;
+  }
+  
+  if (isListening) {
+    stopVoice();
+    return;
+  }
+  
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'zh-CN';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  
+  recognition.onstart = () => {
+    isListening = true;
+    const btn = document.getElementById('voiceBtn');
+    btn.textContent = '⏹';
+    btn.classList.add('listening');
+    showVoiceToast('正在聆听...');
+  };
+  
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript.trim();
+    document.getElementById('voiceResult').style.display = 'block';
+    document.getElementById('voiceResult').textContent = '识别结果：' + text;
+    parseVoiceInput(text);
+  };
+  
+  recognition.onerror = (event) => {
+    stopVoice();
+    document.getElementById('voiceResult').style.display = 'block';
+    document.getElementById('voiceResult').textContent = '识别失败，请重试';
+  };
+  
+  recognition.onend = () => {
+    stopVoice();
+  };
+  
+  recognition.start();
+}
+
+function stopVoice() {
+  isListening = false;
+  const btn = document.getElementById('voiceBtn');
+  btn.textContent = '🎤';
+  btn.classList.remove('listening');
+  hideVoiceToast();
+  if (recognition) {
+    try { recognition.stop(); } catch(e) {}
+    recognition = null;
+  }
+}
+
+function showVoiceToast(text) {
+  const toast = document.getElementById('voiceToast');
+  document.getElementById('voiceText').textContent = text;
+  toast.classList.add('show');
+}
+
+function hideVoiceToast() {
+  document.getElementById('voiceToast').classList.remove('show');
+}
+
+// 大模型风格的食材解析
+function parseVoiceInput(text) {
+  // 使用统一智能拆分引擎
+  const items = smartSplit(text);
+  batchAddIngredients(items);
+}
+
+
+// ============ 默认食材 & 别名 ============
+// 调味料、香料、葱姜蒜 — 总是已有，不需要录入
+const DEFAULT_INGREDIENTS = new Set([
+  '盐','生抽','老抽','料酒','冰糖','白糖','白砂糖',
+  '食用油','香油','醋','香醋','白胡椒粉','花椒粉',
+  '蚝油','淀粉','蒸鱼豉油','郫县豆瓣酱',
+  '番茄酱','辣椒油','椒盐','芝麻油','白酒','酱油',
+  '咖喱块','梅林牌番茄沙司',
+  '八角','桂皮','香叶','干辣椒','白芝麻',
+  '小葱','姜','蒜',
+]);
+
+// 食材别名 → 规范名（输入时自动标准化）
+const INGREDIENT_ALIASES = {
+  '葱段':'小葱','葱花':'小葱','葱丝':'小葱','葱结':'小葱','葱姜末':'小葱','葱末':'小葱',
+  '姜片':'姜','姜丝':'姜','姜末':'姜',
+  '蒜末':'蒜','蒜片':'蒜',
+  '嫩豆腐':'豆腐','鲜蚕豆':'蚕豆','猪肋排':'猪小排',
+};
+
+// 归一化：别名→规范名
+function normalizeIngredient(name) {
+  return INGREDIENT_ALIASES[name] || name;
+}
+
+// 检查某个食材是否为已有（考虑别名+默认食材）
+function isIngredientAvailable(name) {
+  const canonical = normalizeIngredient(name);
+  if (DEFAULT_INGREDIENTS.has(canonical)) return true;
+  return !!inventory[canonical] || !!inventory[name];
+}
+
+// 获取菜谱的实际缺失食材（排除默认食材）
+function getMissingIngredients(recipe, myCanonical) {
+  return recipe.ingredients.filter(ing => {
+    const c = normalizeIngredient(ing);
+    if (DEFAULT_INGREDIENTS.has(c)) return false;
+    return !myCanonical.has(c) && !myCanonical.has(ing);
+  });
+}
+
+// 获取菜谱的已匹配食材
+function getMatchedIngredients(recipe, myCanonical) {
+  return recipe.ingredients.filter(ing => {
+    const c = normalizeIngredient(ing);
+    if (DEFAULT_INGREDIENTS.has(c)) return false; // 默认的不算"已匹配"
+    return myCanonical.has(c) || myCanonical.has(ing);
+  });
+}
+
+// 智能荤素分类
+function classifyIngredient(name) {
+  // 先归一化别名
+  name = normalizeIngredient(name);
+  
+  // 精确匹配
+  if (CLASSIFIED[name]) return CLASSIFIED[name];
+  
+  // 模糊匹配
+  const MEAT_KW = ['肉','鸡','鸭','鹅','鱼','虾','蟹','贝','猪','牛','羊',
+    '蛋饺','肉沫','肉末','肉饼','火腿','腊肉','香肠','培根',
+    '排骨','肋排','猪蹄','五花','牛腩','鸡腿','鸡翅','鸡胸',
+    '开洋','虾滑','虾仁','牛肉丸','羊肉卷','臭豆腐','河虾',
+    '鳜鱼','小黄鱼','白水鱼','大虾','鸡蛋','皮蛋','咸蛋'];
+  
+  const VEG_KW = ['菜','瓜','豆','菇','笋','椒','茄','葱','蒜','姜',
+    '花菜','番茄','西红柿','土豆','胡萝卜','萝卜','洋葱','木耳',
+    '紫菜','海带','粉丝','面粉','面条','米','草头','苋菜',
+    '韭黄','韭菜','豇豆','毛豆','蚕豆','丝瓜','冬瓜','西葫芦',
+    '包菜','生菜','地瓜叶','香菜','青椒','小米辣','扁尖',
+    '八角','桂皮','香叶','白芝麻','豆腐'];
+  
+  let m = 0, v = 0;
+  for (let kw of MEAT_KW) if (name.includes(kw)) m++;
+  for (let kw of VEG_KW) if (name.includes(kw)) v++;
+  
+  if (m > v) return '荤';
+  if (v > m) return '素';
+  
+  // 默认规则
+  if (/肉|鸡|鱼|虾|猪|牛|羊|蛋/.test(name)) return '荤';
+  return '素';
+}
+
+// ============ 食材管理 ============
+
+// 构建已知食材字典（用于智能拆分）
+let KNOWN_INGREDIENTS = [];
+function buildKnownDict() {
+  const set = new Set(FREQ_INGREDIENTS);
+  RECIPES_DATA.recipes.forEach(r => r.ingredients.forEach(i => set.add(i)));
+  // 也加入别名 key
+  Object.keys(INGREDIENT_ALIASES).forEach(k => set.add(k));
+  KNOWN_INGREDIENTS = [...set].sort((a, b) => b.length - a.length);
+}
+buildKnownDict();
+
+// 智能拆分：支持分隔符 + 无分隔符字典匹配
+function smartSplit(text) {
+  // Step 1: 按分隔符先拆
+  const sepRegex = /[，,、。；;和跟与还有再加以及\s]+/;
+  const segments = text.split(sepRegex).filter(s => s.length > 0);
+  
+  let result = [];
+  for (let seg of segments) {
+    // 去掉修饰词
+    seg = seg.replace(/一些|一点|几个|两个|三个|半斤|一斤|少许|适量/g, '').trim();
+    if (seg.length < 2) continue;
+    
+    // Step 2: 先直接匹配已知食材
+    if (KNOWN_INGREDIENTS.includes(seg)) {
+      result.push(seg);
+      continue;
+    }
+    
+    // Step 3: 贪心最长匹配拆分（处理"番茄鸡蛋排骨"这类无分隔符输入）
+    let remaining = seg;
+    let matched = [];
+    let safety = 0;
+    while (remaining.length >= 2 && safety < 50) {
+      safety++;
+      let found = false;
+      for (let known of KNOWN_INGREDIENTS) {
+        if (remaining.startsWith(known)) {
+          matched.push(known);
+          remaining = remaining.slice(known.length);
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        // 单字跳过（可能是无意义的连词）
+        remaining = remaining.slice(1);
+      }
+    }
+    
+    if (matched.length > 0) {
+      result = result.concat(matched);
+    } else {
+      // 完全无法匹配，整段作为一个食材（用户可能输入了新型食材）
+      result.push(seg);
+    }
+  }
+  
+  return result;
+}
+
+// 统一录入入口：文本和语音共用
+function batchAddIngredients(items) {
+  // 先归一化
+  items = items.map(name => normalizeIngredient(name));
+  
+  let added = [], skipped = [];
+  for (let name of items) {
+    if (inventory[name]) {
+      skipped.push(name);
+    } else {
+      const type = classifyIngredient(name);
+      addToInventory(name, type);
+      added.push({ name, type });
+    }
+  }
+  
+  // 反馈提示
+  const resultEl = document.getElementById('voiceResult');
+  resultEl.style.display = 'block';
+  let msg = [];
+  if (added.length > 0) {
+    const details = added.map(a => `${a.name}(${a.type})`).join('、');
+    msg.push('✅ 已录入：' + details);
+  }
+  if (skipped.length > 0) {
+    msg.push('⏭ 已跳过（重复）：' + skipped.join('、'));
+  }
+  resultEl.textContent = msg.join('  ');
+  if (added.length === 0 && skipped.length === 0) {
+    resultEl.textContent = '未识别到食材，请重新输入';
+  }
+  
+  renderQuickChips();
+  return added;
+}
+
+function addIngredient() {
+  const input = document.getElementById('ingInput');
+  const text = input.value.trim();
+  if (!text) return;
+  
+  const items = smartSplit(text);
+  batchAddIngredients(items);
+  input.value = '';
+  input.focus();
+}
+
+function addToInventory(name, type) {
+  inventory[name] = { type, addedAt: Date.now() };
+  saveInventory();
+  renderInventory();
+}
+
+function removeIngredient(name) {
+  delete inventory[name];
+  saveInventory();
+  renderInventory();
+  // 如果当前在推荐页，刷新推荐
+  if (document.getElementById('tab-recommend').classList.contains('active')) {
+    rollTheDice();
+  }
+}
+
+function quickClearInventory() {
+  if (Object.keys(inventory).length === 0) return;
+  if (!confirm('确定要清空所有食材吗？')) return;
+  inventory = {};
+  saveInventory();
+  renderInventory();
+}
+
+function startSundayEntry() {
+  document.getElementById('ingInput').focus();
+  const result = document.getElementById('voiceResult');
+  result.style.display = 'block';
+  result.textContent = '📝 盘点模式已开启，逐项录入或语音录入食材...';
+}
+
+function renderQuickChips() {
+  const container = document.getElementById('quickChips');
+  container.innerHTML = FREQ_INGREDIENTS.map(ing => {
+    const inInv = inventory[ing] ? ' style="border-color:var(--primary);color:var(--primary);font-weight:600;"' : '';
+    return `<span class="quick-chip"${inInv} onclick="toggleQuickIngredient('${ing}')">${ing}</span>`;
+  }).join('');
+}
+
+function toggleQuickIngredient(ing) {
+  if (inventory[ing]) {
+    removeIngredient(ing);
+  } else {
+    const type = classifyIngredient(ing);
+    addToInventory(ing, type);
+  }
+  renderQuickChips();
+}
+
+function renderInventory() {
+  const meats = [];
+  const vegs = [];
+  
+  for (let [name, info] of Object.entries(inventory)) {
+    if (info.type === '荤') meats.push(name);
+    else vegs.push(name);
+  }
+  
+  // 渲染荤食材
+  const meatContainer = document.getElementById('meatTags');
+  if (meats.length === 0) {
+    meatContainer.innerHTML = '';
+    meatContainer.classList.add('empty');
+  } else {
+    meatContainer.classList.remove('empty');
+    meatContainer.innerHTML = meats.map(m => 
+      `<span class="tag tag-meat">🥩 ${m} <button class="btn-delete" onclick="removeIngredient('${m}')">✕</button></span>`
+    ).join('');
+  }
+  
+  // 渲染素食材
+  const vegContainer = document.getElementById('vegTags');
+  if (vegs.length === 0) {
+    vegContainer.innerHTML = '';
+    vegContainer.classList.add('empty');
+  } else {
+    vegContainer.classList.remove('empty');
+    vegContainer.innerHTML = vegs.map(v => 
+      `<span class="tag tag-veg">🥬 ${v} <button class="btn-delete" onclick="removeIngredient('${v}')">✕</button></span>`
+    ).join('');
+  }
+  
+  document.getElementById('meatCount').textContent = meats.length > 0 ? `(${meats.length})` : '';
+  document.getElementById('vegCount').textContent = vegs.length > 0 ? `(${vegs.length})` : '';
+  
+  updateStats();
+  renderQuickChips();
+}
+
+// ============ 菜谱推荐 ============
+const MEAL_PLAN_DEFAULTS = [
+  { cat: '荤菜', count: 2, label: '荤菜' },
+  { cat: '素菜', count: 1, label: '素菜' },
+  { cat: '汤', count: 1, label: '汤' },
+];
+
+function scoreRecipes(myIngredients) {
+  const myCanonical = new Set(myIngredients.map(i => normalizeIngredient(i)));
+  return RECIPES.map(recipe => {
+    const needed = recipe.ingredients.filter(ing => {
+      const c = normalizeIngredient(ing);
+      return !DEFAULT_INGREDIENTS.has(c);
+    });
+    const matched = recipe.ingredients.filter(ing => {
+      const c = normalizeIngredient(ing);
+      if (DEFAULT_INGREDIENTS.has(c)) return false;
+      return myCanonical.has(c) || myCanonical.has(ing);
+    });
+    const missing = needed.filter(ing => !matched.includes(ing));
+    const score = needed.length > 0 ? matched.length / needed.length : 0;
+    return { recipe, matched, missing, score };
+  }).filter(c => c.score > 0 || (c.recipe.ingredients.every(ing => {
+    const c = normalizeIngredient(ing);
+    return DEFAULT_INGREDIENTS.has(c);
+  }) && c.score >= 0));
+}
+
+function weightedPick(candidates, excludeNames, count) {
+  // 从候选中排除已选，加权随机取 count 个，不足则返回实际能取的
+  let pool = candidates.filter(c => !excludeNames.includes(c.recipe.name));
+  if (pool.length === 0) pool = candidates.filter(c => !excludeNames.includes(c.recipe.name));
+  if (pool.length === 0) return [];
+  
+  const picks = [];
+  const taken = new Set();
+  for (let k = 0; k < count && pool.length > 0; k++) {
+    const weights = pool.map(c => Math.pow(c.score, 2) + 0.1);
+    const total = weights.reduce((a, b) => a + b, 0);
+    let rand = Math.random() * total;
+    let idx = 0;
+    for (let i = 0; i < weights.length; i++) {
+      rand -= weights[i];
+      if (rand <= 0) { idx = i; break; }
+    }
+    picks.push(pool[idx]);
+    taken.add(pool[idx].recipe.name);
+    pool = pool.filter(c => !taken.has(c.recipe.name));
+    taken.forEach(n => excludeNames.push(n));
+  }
+  return picks;
+}
+
+function rollTheDice() {
+  const myIngredients = Object.keys(inventory);
+  const resultEl = document.getElementById('rollResult');
+  const btn = document.getElementById('rollBtn');
+  
+  if (myIngredients.length === 0) {
+    resultEl.style.display = 'block';
+    resultEl.innerHTML = '<div class="empty-state"><div class="icon">🛒</div><p>还没有食材，先去添加吧！</p></div>';
+    document.getElementById('recSummary').textContent = '冰箱空空如也~';
+    return;
+  }
+  
+  document.getElementById('recSummary').textContent = 
+    `当前食材：${myIngredients.length}种（${Object.values(inventory).filter(v=>v.type==='荤').length}荤 ${Object.values(inventory).filter(v=>v.type==='素').length}素）`;
+  
+  // 评分所有菜谱
+  let allCandidates = scoreRecipes(myIngredients);
+  if (recFilter !== 'all') {
+    allCandidates = allCandidates.filter(c => c.recipe.category === recFilter);
+  }
+  
+  // 按分类分组
+  const byCat = {};
+  for (const cat of ['荤菜','素菜','汤','主食','凉菜小吃','水果']) {
+    byCat[cat] = allCandidates.filter(c => c.recipe.category === cat);
+  }
+  
+  // 选择套餐：2荤 1素 1汤
+  const excludeNames = [];
+  let plan = [];
+  let planMeta = [];
+  
+  for (const slot of MEAL_PLAN_DEFAULTS) {
+    const pool = byCat[slot.cat] || [];
+    const picks = weightedPick(pool, excludeNames, slot.count);
+    for (const p of picks) {
+      plan.push(p);
+      planMeta.push({ ...slot, pick: p });
+    }
+  }
+  
+  if (plan.length === 0) {
+    resultEl.style.display = 'block';
+    resultEl.innerHTML = '<div class="empty-state"><div class="icon">🤷</div><p>现有食材匹配不到菜谱，多加些食材试试</p></div>';
+    return;
+  }
+  
+  // 汇总所有缺失食材（去重）
+  const allMissing = [...new Set(plan.flatMap(p => p.missing))];
+  const allMatched = [...new Set(plan.flatMap(p => p.matched))];
+  
+  // 摇骰子动画
+  btn.textContent = '🎲 搭配中……';
+  btn.style.pointerEvents = 'none';
+  
+  let flashCount = 0;
+  const flashInterval = setInterval(() => {
+    // 闪动时随机展示候选菜名制造随机感
+    const pool = allCandidates.length > 0 ? allCandidates : plan;
+    const rnd = pool[Math.floor(Math.random() * pool.length)];
+    resultEl.style.display = 'block';
+    resultEl.innerHTML = renderMealPlan(plan, allMissing, allMatched, true, rnd, flashCount);
+    flashCount++;
+    if (flashCount >= 8) {
+      clearInterval(flashInterval);
+      resultEl.innerHTML = renderMealPlan(plan, allMissing, allMatched, false);
+      btn.textContent = '🎲 换一桌！';
+      btn.style.pointerEvents = 'auto';
+      resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 100);
+}
+
+function renderMealPlan(plan, allMissing, allMatched, isFlashing, flashRecipe, flashIdx) {
+  const totalScore = plan.reduce((s, p) => s + p.score, 0) / plan.length;
+  const planPct = Math.round(totalScore * 100);
+  const barColor = planPct >= 80 ? '#4CAF50' : planPct >= 50 ? '#FF9800' : '#F44336';
+  
+  // 分类图标
+  const catIcon = { '荤菜': '🥩', '素菜': '🥬', '汤': '🍲', '主食': '🍚', '凉菜小吃': '🥗', '水果': '🍉' };
+  
+  return `
+    <div class="meal-plan" style="${isFlashing ? 'opacity:0.7;' : 'animation: popIn 0.4s ease;'}">
+      <!-- 套餐总览 -->
+      <div style="background:${barColor}15;border:2px solid ${barColor}40;border-radius:16px;padding:16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <span style="font-size:22px;">🍽️</span>
+            <span style="font-weight:700;font-size:17px;margin-left:6px;">今日餐桌</span>
+            <span style="font-size:12px;color:var(--text-light);margin-left:8px;">${plan.filter(p=>p.score>=1).length}/${plan.length}道齐全</span>
+          </div>
+          <span style="font-weight:700;font-size:18px;color:${barColor};">总匹配 ${planPct}%</span>
+        </div>
+        ${isFlashing ? `<div style="margin-top:12px;text-align:center;font-size:28px;font-weight:700;opacity:0.5;animation: pulse 0.3s ease;">${flashRecipe.recipe.name}</div>` : ''}
+      </div>
+      
+      <!-- 四道菜卡片 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        ${plan.map((p, idx) => `
+          <div class="meal-dish" style="border-left:4px solid ${p.score>=1?'#4CAF50':p.score>=0.5?'#FF9800':'#F44336'};background:white;border-radius:12px;padding:12px;animation: popIn ${0.4+idx*0.1}s ease;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+              <span style="font-size:20px;">${catIcon[p.recipe.category] || '🍳'}</span>
+              <span style="font-weight:700;font-size:15px;">${p.recipe.name}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+              <span style="font-size:11px;background:#6B8EFF22;color:#6B8EFF;padding:1px 6px;border-radius:4px;">${p.recipe.difficulty}</span>
+              <span style="font-size:11px;color:var(--text-light);">${p.recipe.category}</span>
+              <span style="font-size:12px;font-weight:600;color:${p.score>=1?'#4CAF50':p.score>=0.5?'#FF9800':'#F44336'};margin-left:auto;">${Math.round(p.score*100)}%</span>
+            </div>
+            <div class="match-bar" style="height:4px;margin:6px 0;">
+              <div class="match-fill ${p.score>=1?'match-high':p.score>=0.5?'match-mid':'match-low'}" style="width:${Math.round(p.score*100)}%;"></div>
+            </div>
+            <div class="ing-tags" style="margin-top:4px;">
+              ${p.missing.length > 0 
+                ? p.missing.map(m => `<span class="ing-tag ing-miss" style="font-size:11px;">缺 ${m}</span>`).join('') 
+                : '<span style="font-size:11px;color:#4CAF50;">✅ 齐全</span>'}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      
+      <!-- 默认食材说明 -->
+      <div style="font-size:11px;color:var(--text-light);text-align:center;margin-top:8px;">
+        💡 调味料、香料、葱姜蒜等常备食材已自动计入
+      </div>
+      <!-- 购物清单 -->
+      ${allMissing.length > 0 ? `
+      <div style="margin-top:12px;padding:12px;background:#FFF3E0;border-radius:12px;text-align:left;">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">🛒 还需采购（${allMissing.length}样）</div>
+        <div class="ing-tags">
+          ${allMissing.map(m => `<span class="ing-tag ing-miss">${m}</span>`).join(' ')}
+        </div>
+      </div>` : `
+      <div style="margin-top:12px;padding:12px;background:#E8F5E9;border-radius:12px;text-align:center;font-weight:600;color:#2E7D32;">
+        🎉 食材齐全！开火做饭！
+      </div>`}
+    </div>
+  `;
+}
+
+function setRecFilter(filter, btn) {
+  recFilter = filter;
+  rollHistory = []; // 换分类重置历史
+  document.querySelectorAll('#recFilters .filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (Object.keys(inventory).length > 0) rollTheDice();
+}
+
+// ============ 全部菜谱浏览 ============
+function renderAllRecipes() {
+  let recipes = RECIPES;
+  if (recipeFilter !== 'all') {
+    recipes = recipes.filter(r => r.category === recipeFilter);
+  }
+  
+  const container = document.getElementById('allRecipeList');
+  const myIngs = Object.keys(inventory);
+  const myCanonical = new Set(myIngs.map(i => normalizeIngredient(i)));
+  
+  container.innerHTML = recipes.map(r => {
+    const needed = r.ingredients.filter(i => {
+      const c = normalizeIngredient(i);
+      return !DEFAULT_INGREDIENTS.has(c);
+    });
+    const matched = r.ingredients.filter(i => {
+      const c = normalizeIngredient(i);
+      if (DEFAULT_INGREDIENTS.has(c)) return false;
+      return myCanonical.has(c) || myCanonical.has(i);
+    });
+    const score = needed.length > 0 ? Math.round(matched.length / needed.length * 100) : 100;
+    const canCook = (needed.length === 0 || matched.length > 0);
+    const matchLabel = canCook
+      ? '<span style="font-size:11px;color:#4CAF50;margin-left:6px;">(可做 ' + score + '%)</span>'
+      : '<span style="font-size:11px;color:#E85D3A;margin-left:6px;">(缺' + (needed.length-matched.length) + '种)</span>';
+    
+    // 图片部分
+    let imgHtml = '';
+    if (r.image) {
+      imgHtml = '<div class="rc-img-wrap"><img class="rc-img" src="家庭菜谱/' + r.image + '" alt="' + r.name + '" loading="lazy" onerror="this.style.display=\'none\';this.parentElement.style.display=\'none\';"></div>';
+    } else {
+      imgHtml = '<div class="rc-img-wrap rc-no-img"><span style="font-size:24px;">🍽️</span></div>';
+    }
+    
+    return '<div class="recipe-card' + (canCook ? ' rc-available' : '') + '" onclick="showRecipeDetail(\'' + r.name.replace(/'/g, "\\'") + '\')">' +
+      imgHtml +
+      '<div class="rc-body">' +
+        '<div class="rc-title-row">' +
+          '<span class="rc-name">' + r.name + matchLabel + '</span>' +
+          '<span class="rc-cat">' + r.category + ' ' + r.difficulty + '</span>' +
+        '</div>' +
+        '<div class="ing-tags">' +
+          r.ingredients.map(i => {
+            const c = normalizeIngredient(i);
+            if (DEFAULT_INGREDIENTS.has(c)) {
+              return '<span class="ing-tag" style="background:#F5F5F5;color:#999;">🏠 ' + i + '</span>';
+            }
+            const have = myCanonical.has(c) || myCanonical.has(i);
+            return '<span class="ing-tag ' + (have ? 'ing-match' : 'ing-miss') + '">' + (have ? '✅' : '·') + ' ' + i + '</span>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function setRecipeFilter(filter, btn) {
+  recipeFilter = filter;
+  document.querySelectorAll('#recipeFilters .filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAllRecipes();
+}
+
+// ============ Tab 切换 ============
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+  
+  if (tab === 'recommend' && Object.keys(inventory).length > 0) {
+    rollTheDice();
+  }
+  if (tab === 'allrecipes') {
+    renderAllRecipes();
+  }
+}
+
+// ============ 启动 ============
+init();
+</script>
+
+<!-- 菜谱详情模态框 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-meta" id="modalMeta"></div>
+    
+    <div class="modal-section">
+      <div class="modal-section-title">🥘 食材</div>
+      <div class="modal-ingredients" id="modalIngredients"></div>
+    </div>
+    
+    <div class="modal-section">
+      <div class="modal-section-title">🧂 调料</div>
+      <div class="modal-seasonings" id="modalSeasonings"></div>
+    </div>
+    
+    <div class="modal-section">
+      <div class="modal-section-title">📝 步骤</div>
+      <ol class="modal-steps" id="modalSteps" style="counter-reset: step;"></ol>
+    </div>
+    
+    <div class="modal-section" id="modalTipsSection">
+      <div class="modal-section-title">💡 小贴士</div>
+      <div class="modal-tips" id="modalTips"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

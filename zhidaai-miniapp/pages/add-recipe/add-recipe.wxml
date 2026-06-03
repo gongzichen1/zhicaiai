@@ -1,0 +1,113 @@
+<view class="page">
+  <!-- Header -->
+  <view class="ai-header" wx:if="{{!generated}}">
+    <text class="ai-title">AI 智能烹饪</text>
+    <text class="ai-desc">告诉AI你想吃什么，或者选一个模式试试</text>
+  </view>
+
+  <!-- Cooking modes -->
+  <view class="modes" wx:if="{{!generated}}">
+    <view class="mode-item {{selectedMode === item.key ? 'active' : ''}}"
+          wx:for="{{modes}}" wx:key="key"
+          bindtap="selectMode" data-key="{{item.key}}">
+      <view class="mode-circle">{{item.icon}}</view>
+      <text class="mode-label">{{item.label}}</text>
+    </view>
+  </view>
+
+  <!-- Flavor tags -->
+  <view class="flavor-row" wx:if="{{!generated}}">
+    <text class="flavor-label">口味偏好：</text>
+    <view class="flavor-tags">
+      <view class="flavor-tag {{selectedFlavors.indexOf(item) >= 0 ? 'active' : ''}}"
+            wx:for="{{flavors}}" wx:key="*this"
+            bindtap="toggleFlavor" data-flavor="{{item}}">
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- Input area -->
+  <view class="input-box" wx:if="{{!generated}}">
+    <view class="ingredient-tags">
+      <view class="ing-chip" wx:for="{{ingredients}}" wx:key="*this">
+        <text>{{item}}</text>
+        <text class="ing-chip-del" bindtap="removeIng" data-ing="{{item}}">×</text>
+      </view>
+    </view>
+    <textarea class="ai-input" placeholder="输入食材或菜名，如：番茄、鸡蛋、牛肉..." value="{{inputText}}" bindinput="onInput" maxlength="200" />
+    <view class="input-row">
+      <view class="quick-ing" wx:for="{{quickIngs}}" wx:key="*this" bindtap="addQuickIng" data-ing="{{item}}">
+        + {{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- Generate button -->
+  <view class="gen-wrap" wx:if="{{!generated}}">
+    <button class="gen-btn" bindtap="generateRecipe" wx:if="{{!generating && (inputText.length > 0 || ingredients.length > 0)}}">
+      ✨ AI 生成菜谱
+    </button>
+    <button class="gen-btn loading" wx:if="{{generating}}" disabled>
+      <text class="dot-pulse">AI 正在思考中...</text>
+    </button>
+  </view>
+
+  <!-- Generated result -->
+  <view class="result" wx:if="{{generated}}">
+    <view class="result-header">
+      <text class="result-title">AI 生成结果</text>
+      <text class="result-reset" bindtap="resetForm">重新生成</text>
+    </view>
+
+    <view class="form-shell">
+      <!-- Name -->
+      <view class="form-row">
+        <text class="form-label">菜名</text>
+        <input class="form-input" value="{{formData.name}}" bindinput="onFormInput" data-field="name" placeholder="菜谱名称" />
+      </view>
+
+      <!-- Category -->
+      <view class="form-row">
+        <text class="form-label">分类</text>
+        <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategoryPick">
+          <view class="form-picker">{{categories[categoryIndex] || '请选择'}}</view>
+        </picker>
+      </view>
+
+      <!-- Ingredients -->
+      <view class="form-row">
+        <text class="form-label">食材</text>
+        <view class="ing-section">
+          <view class="ing-row" wx:for="{{formData.ingredients}}" wx:key="index">
+            <input class="form-input ing-fname" value="{{item.name}}" bindinput="onIngInput" data-index="{{index}}" data-field="name" placeholder="食材" />
+            <input class="form-input ing-famount" value="{{item.amount}}" bindinput="onIngInput" data-index="{{index}}" data-field="amount" placeholder="用量" />
+            <text class="ing-fdel" bindtap="removeIngredient" data-index="{{index}}" wx:if="{{formData.ingredients.length > 1}}">×</text>
+          </view>
+          <view class="add-row" bindtap="addIngredient">+ 添加食材</view>
+        </view>
+      </view>
+
+      <!-- Steps -->
+      <view class="form-row">
+        <text class="form-label">步骤</text>
+        <view class="step-section">
+          <view class="step-row" wx:for="{{formData.steps}}" wx:key="index">
+            <view class="step-num">{{index + 1}}</view>
+            <textarea class="form-textarea" value="{{item.text}}" bindinput="onStepInput" data-index="{{index}}" placeholder="描述这一步" auto-height maxlength="200" />
+          </view>
+        </view>
+      </view>
+
+      <!-- Tips -->
+      <view class="form-row">
+        <text class="form-label">小贴士</text>
+        <textarea class="form-textarea" value="{{formData.tips}}" bindinput="onFormInput" data-field="tips" placeholder="烹饪小技巧（选填）" auto-height maxlength="300" />
+      </view>
+    </view>
+
+    <button class="gen-btn save" bindtap="saveRecipe">保存菜谱</button>
+  </view>
+
+  <view style="height: 48rpx;"></view>
+</view>

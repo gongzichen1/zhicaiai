@@ -1,0 +1,67 @@
+<view class="container">
+  <!-- 当前家庭 -->
+  <view class="current-family card" wx:if="{{currentFamily}}">
+    <text class="family-label">当前家庭</text>
+    <view class="family-info">
+      <text class="family-name">{{currentFamily.name}}</text>
+      <text class="family-code">邀请码：{{currentFamily.invite_code || '无'}}</text>
+    </view>
+  </view>
+
+  <!-- 家庭列表 -->
+  <view class="section">
+    <text class="section-title">我的家庭</text>
+    <view class="family-list" wx:if="{{families.length > 0}}">
+      <view class="family-item card" wx:for="{{families}}" wx:key="id"
+            bindtap="switchFamily" data-index="{{index}}">
+        <view class="family-icon">&#x1F3E0;</view>
+        <view class="family-info">
+          <text class="family-name">{{item.name}}</text>
+          <text class="family-members">{{item.member_count || item.memberCount || 0}} 位成员</text>
+        </view>
+        <view class="family-check" wx:if="{{currentFamily && currentFamily.id === item.id}}">&#x2705;</view>
+      </view>
+    </view>
+    <view class="empty-state" wx:else>
+      <text class="icon">&#x1F3E0;</text>
+      <text class="text">还没有家庭，创建或加入一个吧</text>
+    </view>
+  </view>
+
+  <!-- 成员列表 -->
+  <view class="section" wx:if="{{currentFamily && members.length > 0}}">
+    <text class="section-title">家庭成员</text>
+    <view class="member-list">
+      <view class="member-item card" wx:for="{{members}}" wx:key="id">
+        <image class="member-avatar" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" />
+        <view class="member-avatar-placeholder {{item.roleClass}}" wx:if="{{!item.avatarUrl}}">{{item.nickname ? item.nickname[0] : '?'}}</view>
+        <view class="member-body">
+          <text class="member-name">{{item.nickname || item.name || '成员'}}</text>
+          <view class="member-tags">
+            <text class="member-role-tag {{item.roleClass}}">{{item.roleLabel}}</text>
+            <text class="member-baby-age" wx:if="{{item.isBaby && item.babyMonths > 0}}">{{item.babyMonths}}月龄</text>
+          </view>
+          <view class="member-dietary" wx:if="{{item.dietaryTags.length > 0}}">
+            <text class="tag tag-primary" wx:for="{{item.dietaryTags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
+          </view>
+        </view>
+        <text class="member-edit-btn" bindtap="editMember" data-index="{{index}}">编辑</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="actions">
+    <button class="btn-primary action-btn" bindtap="createFamily">创建新家庭</button>
+    <button class="btn-green action-btn" bindtap="joinFamily">加入家庭</button>
+  </view>
+
+  <!-- 分享邀请码 -->
+  <view class="invite-section card" wx:if="{{currentFamily && currentFamily.invite_code}}">
+    <text class="invite-title">邀请家人加入</text>
+    <text class="invite-code">{{currentFamily.invite_code}}</text>
+    <button class="share-btn" open-type="share" wx:if="{{currentFamily.invite_code}}">
+      分享邀请码给家人
+    </button>
+  </view>
+</view>

@@ -1,0 +1,102 @@
+<view class="page">
+  <!-- Top bar -->
+  <view class="topbar">
+    <text class="family-name">小小家的厨房</text>
+    <view class="topbar-actions">
+      <text class="notify-icon">🔔</text>
+      <view class="avatar-circle">👤</view>
+    </view>
+  </view>
+
+  <!-- Greeting -->
+  <view class="greeting">
+    <text class="greeting-title">今天吃什么？</text>
+    <text class="greeting-desc">为全家推荐健康又好吃的一餐</text>
+  </view>
+
+  <!-- Search bar -->
+  <view class="search-row">
+    <view class="search-bar" bindtap="goToSearch">
+      <text class="search-icon">🔍</text>
+      <text class="search-text">搜索菜名、食材或饮食目标</text>
+    </view>
+  </view>
+
+  <!-- Hero banner -->
+  <view class="hero-banner" bindtap="randomRecommend">
+    <view class="hero-bg-dot"></view>
+    <view class="hero-text">
+      <view class="hero-tag">今日推荐</view>
+      <text class="hero-title">番茄牛腩饭</text>
+      <text class="hero-meta">🍅 35分钟 · 4人份 · 家常菜</text>
+      <view class="hero-cta">查看食谱 →</view>
+    </view>
+    <text class="hero-emoji">🥩</text>
+  </view>
+
+  <!-- Quick categories -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">快速分类</text>
+      <text class="section-more" bindtap="goCategory" data-category="全部">更多 ›</text>
+    </view>
+    <scroll-view class="cat-scroll" scroll-x>
+      <view class="cat-item" wx:for="{{categories}}" wx:key="name" bindtap="goCategory" data-category="{{item.name}}">
+        <view class="cat-circle">{{item.icon}}</view>
+        <text class="cat-label">{{item.name}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- Today's 3 meals -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">今日三餐</text>
+      <text class="section-more" bindtap="goWeekly">查看菜单 ›</text>
+    </view>
+    <view class="meals-card">
+      <view class="meal-row" wx:for="{{meals}}" wx:key="tag" bindtap="goDetail" data-id="{{item.id}}">
+        <view class="meal-tag {{item.tagStyle}}">{{item.tag}}</view>
+        <text class="meal-name">{{item.emoji}} {{item.name}}</text>
+        <text class="meal-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Hot recipes — horizontal scroll -->
+  <view class="section" wx:if="{{hotRecipes.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">热门菜谱</text>
+      <text class="section-more" bindtap="goToSearch">全部 ›</text>
+    </view>
+    <scroll-view class="hot-scroll" scroll-x>
+      <view class="hot-card" wx:for="{{hotRecipes}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+        <view class="hot-img {{item.gradient || 'grad-orange'}}">
+          <text class="hot-img-emoji">{{item.emoji || '🥘'}}</text>
+        </view>
+        <view class="hot-info">
+          <text class="hot-name">{{item.name}}</text>
+          <view class="hot-meta">
+            <text class="hot-time">⏱ {{item.cook_time || '30'}}分钟</text>
+            <text class="hot-tag">{{item.difficulty || '简单'}}</text>
+          </view>
+        </view>
+      </view>
+      <view style="width: 8rpx; flex-shrink: 0;"></view>
+    </scroll-view>
+  </view>
+
+  <!-- Baby food section -->
+  <view class="section">
+    <view class="baby-card" bindtap="goCategory" data-category="宝宝辅食">
+      <text class="baby-emoji">👶</text>
+      <view class="baby-text">
+        <text class="baby-title">宝宝辅食推荐</text>
+        <text class="baby-desc">专为6个月-3岁宝宝设计\n营养丰富、安全放心</text>
+      </view>
+      <view class="baby-btn">查看 ›</view>
+    </view>
+  </view>
+
+  <view style="height: 48rpx;"></view>
+</view>

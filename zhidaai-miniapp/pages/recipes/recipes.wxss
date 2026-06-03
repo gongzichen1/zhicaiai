@@ -1,0 +1,97 @@
+.page {
+  min-height: 100vh;
+  background: #FFF8F3;
+}
+
+/* Search */
+.search-row { padding: 20rpx 32rpx 0; }
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: 88rpx;
+  background: #FFFFFF;
+  border: 1.5rpx solid #F1E5DC;
+  border-radius: 22rpx;
+  padding: 0 28rpx;
+  box-shadow: 0 2rpx 12rpx rgba(45,52,54,0.06);
+}
+.search-icon { font-size: 30rpx; opacity: 0.5; }
+.search-input { flex: 1; font-size: 28rpx; color: #2D3436; }
+
+/* Filter tabs */
+.filter-tabs { white-space: nowrap; padding: 24rpx 32rpx; }
+.filter-tab {
+  display: inline-block;
+  padding: 12rpx 32rpx;
+  font-size: 26rpx;
+  color: #8A8F98;
+  font-weight: 500;
+  border-radius: 20rpx;
+  margin-right: 16rpx;
+  background: transparent;
+  transition: all 0.2s;
+}
+.filter-tab.active {
+  background: #FFE8DC;
+  color: #FF6B35;
+  font-weight: 600;
+}
+
+/* Recipe grid */
+.recipe-grid { padding: 0 32rpx; display: flex; flex-wrap: wrap; gap: 24rpx; }
+.recipe-card {
+  width: calc(50% - 12rpx);
+  background: #FFFFFF;
+  border-radius: 22rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(45,52,54,0.07);
+}
+
+/* Card image area */
+.rc-img {
+  height: 200rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.rc-cover { width: 100%; height: 100%; }
+.rc-emoji { font-size: 80rpx; }
+.rc-img-badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12rpx 16rpx;
+  background: rgba(0,0,0,0.25);
+  font-size: 20rpx;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.grad-orange { background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%); }
+.grad-yellow { background: linear-gradient(135deg, #FFC857 0%, #FFAD70 100%); }
+.grad-green  { background: linear-gradient(135deg, #39B66A 0%, #6DD48D 100%); }
+.grad-blue   { background: linear-gradient(135deg, #5AA9E6 0%, #7EC8E3 100%); }
+.grad-pink   { background: linear-gradient(135deg, #FFB3C6 0%, #FF8DA0 100%); }
+
+/* Card info */
+.rc-info { padding: 20rpx 24rpx 24rpx; }
+.rc-name { font-size: 28rpx; font-weight: 600; color: #2D3436; display: block; margin-bottom: 12rpx; }
+.rc-tags { display: flex; flex-wrap: wrap; gap: 8rpx; }
+.rc-tag {
+  font-size: 20rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 15rpx;
+  font-weight: 500;
+}
+
+/* Load more */
+.load-more { padding: 32rpx; text-align: center; }
+.load-text { font-size: 26rpx; color: #8A8F98; }
+
+/* Empty state — from global, overridden for page */
+.page > .empty-state { padding: 160rpx 32rpx; }

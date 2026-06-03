@@ -1,0 +1,68 @@
+<view class="page">
+  <!-- Profile card -->
+  <view class="profile-card">
+    <view class="avatar">👤</view>
+    <view class="profile-info">
+      <text class="profile-name">{{userInfo.nickname || '美食家'}}</text>
+      <text class="profile-desc">👨‍👩‍👧‍👦 {{stats.familyCount || 0}}个家庭 · 📖 {{stats.recipeCount || 0}}道菜谱</text>
+    </view>
+    <text class="profile-edit" bindtap="editProfile">编辑 ›</text>
+  </view>
+
+  <!-- 统计数据三栏 -->
+  <view class="stats-row">
+    <view class="stat-item">
+      <text class="stat-value">{{profileStats.weeklyCooks}}</text>
+      <text class="stat-label">本周做饭</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{profileStats.plannedDays}}</text>
+      <text class="stat-label">已规划</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{profileStats.favoritesCount}}</text>
+      <text class="stat-label">收藏菜谱</text>
+    </view>
+  </view>
+
+  <!-- Menu group: my items -->
+  <view class="menu-group">
+    <text class="menu-title">我的</text>
+    <view class="menu-card">
+      <view class="menu-row" wx:for="{{myItems}}" wx:key="label" bindtap="navigate" data-screen="{{item.screen}}">
+        <text class="menu-icon">{{item.icon}}</text>
+        <text class="menu-label">{{item.label}}</text>
+        <view class="menu-badge" wx:if="{{item.badge > 0}}">{{item.badge}}</view>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Menu group: tools -->
+  <view class="menu-group">
+    <text class="menu-title">工具</text>
+    <view class="menu-card">
+      <view class="menu-row" wx:for="{{toolItems}}" wx:key="label" bindtap="navigate" data-screen="{{item.screen}}">
+        <text class="menu-icon">{{item.icon}}</text>
+        <text class="menu-label">{{item.label}}</text>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Menu group: other -->
+  <view class="menu-group">
+    <text class="menu-title">其他</text>
+    <view class="menu-card">
+      <view class="menu-row" wx:for="{{otherItems}}" wx:key="label" bindtap="navigate" data-screen="{{item.screen}}">
+        <text class="menu-icon">{{item.icon}}</text>
+        <text class="menu-label">{{item.label}}</text>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view style="height: 48rpx;"></view>
+</view>
